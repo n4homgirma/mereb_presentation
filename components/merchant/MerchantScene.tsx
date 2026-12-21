@@ -404,7 +404,7 @@ function CameraView({ url, hideUrl }: { url: string | null; hideUrl: boolean }) 
           )}
         </div>
       </div>
-      {url && !hideUrl && <p className="tabular mt-[18px] rounded-full bg-black/40 px-3 py-1 text-[12px] text-white/85">{url.replace(/^http:\/\//, "")}</p>}
+      {url && !hideUrl && <p className="tabular mt-[18px] rounded-full bg-black/40 px-3 py-1 text-[12px] text-white/85">{url.replace(/^https?:\/\//, "")}</p>}
     </div>
   );
 }

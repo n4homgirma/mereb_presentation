@@ -217,6 +217,23 @@ export function resolvePort(hostHeader?: string | null): number {
   return Number(fromHost || process.env.PORT || 3000);
 }
 
-export function remoteUrls(port: number): string[] {
+/** True for a real domain (e.g. a Vercel deploy), false for localhost, a .local name or a bare IP. */
+function isPublicHost(hostname: string): boolean {
+  if (!hostname || hostname === "localhost" || hostname.endsWith(".local")) return false;
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(hostname) || hostname.includes(":") || hostname.startsWith("[")) return false;
+  return hostname.includes(".");
+}
+
+/**
+ * Where the phone should open the remote. Opened by a public domain (a
+ * hosted deploy such as Vercel), the phone uses that same domain: the server
+ * has no LAN address there. Opened locally, it uses this laptop's LAN address.
+ */
+export function remoteUrls(port: number, host?: string | null, proto?: string | null): string[] {
+  const hostname = host?.split(":")[0] ?? "";
+  if (host && isPublicHost(hostname)) {
+    const scheme = proto?.split(",")[0]?.trim() || "https";
+    return [`${scheme}://${host}/remote`];
+  }
   return lanAddresses().map((ip) => `http://${ip}:${port}/remote`);
 }

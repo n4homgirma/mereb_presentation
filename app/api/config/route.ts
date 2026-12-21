@@ -6,11 +6,13 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const port = resolvePort((await headers()).get("host"));
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const port = resolvePort(host);
   const body: ConfigResponse = {
     port,
     ips: lanAddresses(),
-    remoteUrls: remoteUrls(port),
+    remoteUrls: remoteUrls(port, host, h.get("x-forwarded-proto")),
     state: hub().state,
   };
   return Response.json(body, { headers: { "Cache-Control": "no-store" } });

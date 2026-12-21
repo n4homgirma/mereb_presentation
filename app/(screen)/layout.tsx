@@ -9,9 +9,11 @@ export const dynamic = "force-dynamic";
  * and /ceremony. The canvas lives here, above the pages, so it never unmounts.
  */
 export default async function ScreenLayout({ children }: { children: React.ReactNode }) {
-  const port = resolvePort((await headers()).get("host"));
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const port = resolvePort(host);
   return (
-    <ShowProvider phoneUrls={remoteUrls(port)}>
+    <ShowProvider phoneUrls={remoteUrls(port, host, h.get("x-forwarded-proto"))}>
       {children}
     </ShowProvider>
   );
