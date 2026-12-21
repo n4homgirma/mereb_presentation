@@ -6,7 +6,7 @@ The laptop keyboard runs the whole show by itself, with no phone, Wi-Fi or serve
 
 | Key | Does |
 |---|---|
-| **→**, **↓** or **Page Down** (clicker) | Next slide. On the finale's *Awaiting first transaction* screen: straight to *Mereb Pay is now live*. |
+| **→**, **↓** or **Page Down** (clicker) | Next slide. On the live demo's scan code: skips the scan and shows the checkout on the on-screen iPhone. On the finale's *Awaiting first transaction* screen: straight to *Mereb Pay is now live*. |
 | **←**, **↑** or **Page Up** (clicker) | Previous slide |
 | **Space** | Next slide. **On the live demo (slide 24) it makes the payment**; pressed again after paying, it opens the finale. On the finale's *Awaiting first transaction* screen: straight to *Mereb Pay is now live*. |
 | **End** | Jump to the live demo (slide 24) |
@@ -50,7 +50,7 @@ If 7788 is already taken, the box tells you which port it used instead (for exam
 The phone shows the **Mereb Pay checkout** (ETB 100.00 to Mereb Pay):
 - Pick **Telebirr** (or a bank under *Banks*), enter a number, then tap **Pay**. Pay works **from any slide**: it jumps the screen to the live demo and pays there. Pay can't fire twice.
 - After paying, the phone shows *Payment successful*. Tap **View & download receipt**, then **Done** at the bottom of the receipt: the screen moves to the finale.
-- The dark strip at the bottom is for the presenter: the current slide number and title, with the phone's status (Paired / Live / Offline) beside them. **← / →** change slides. Blue **Skip** jumps to the start of the next section (slides 1–9 → the merchant section → past the 12 feature slides to the zoom-out → the demo → the finale). On the finale's *Awaiting first transaction* screen, Skip goes straight to *Mereb Pay is now live*, without a demo payment. Red **Reset**: hold it about a second (it fills as you hold) to return everything to standby, the screen to the first slide and the phone to the checkout.
+- The dark strip at the bottom is for the presenter: the current slide number and title, with the phone's status (Paired / Live / Offline) beside them. **← / →** change slides. Blue **Skip** jumps to the start of the next section (slides 1–9 → the merchant section → past the 12 feature slides to the zoom-out → the demo → the finale). On the live demo (before paying) and on the finale's *Awaiting first transaction* screen, Skip goes straight to *Mereb Pay is now live*, without a demo payment. Red **Reset**: hold it about a second (it fills as you hold) to return everything to standby, the screen to the first slide and the phone to the checkout.
 - The phone number box is for show only. Nothing typed there is sent anywhere.
 
 ### Scanning in on slide 24

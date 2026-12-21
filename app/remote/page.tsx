@@ -295,12 +295,15 @@ export default function RemotePage() {
     clearTimeout(holdTimer.current);
   };
 
-  // Skip: on to the first slide of the next section. On the finale's
-  // "Awaiting first transaction", straight to "Mereb Pay is now live".
-  const skip = () => {
+  // Skip: on to the first slide of the next section. On the live demo's
+  // checkout or the finale's "Awaiting first transaction", straight to
+  // "Mereb Pay is now live".
+  const skip = async () => {
     navigator.vibrate?.(12);
     if (!show) return;
-    if (show.slide === show.ceremonyIndex && show.phase !== "paid") void send("complete");
+    if (show.slide === show.demoIndex && show.phase !== "paid") {
+      if (await send("goto", { index: show.ceremonyIndex })) void send("complete");
+    } else if (show.slide === show.ceremonyIndex && show.phase !== "paid") void send("complete");
     else void send("goto", { index: nextSectionStart(show.slide) });
   };
 

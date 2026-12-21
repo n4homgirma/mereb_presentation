@@ -13,7 +13,22 @@ const isPaid = (p: LocalPhase) => p === "processing" || p === "approved";
  */
 export function demoPhone(real: PhoneMirror | null, local: Local): PhoneMirror | null {
   if (real) return real;
-  if (!isPaid(local.phase)) return null;
+  if (!isPaid(local.phase)) {
+    if (!local.scanned) return null;
+    // "next" skipped the QR: a stand-in phone on a fresh checkout
+    return {
+      id: "stand-in",
+      pairedAt: 0,
+      bootId: "",
+      view: "checkout",
+      tab: "wallets",
+      method: payment.defaultMethod,
+      picked: false,
+      digits: 0,
+      pin: 0,
+      scroll: 0,
+    };
+  }
   return {
     id: "stand-in",
     pairedAt: 0,

@@ -40,9 +40,12 @@ export function ShowProvider({
     waveKey: 0,
     dir: 1,
     from: 0,
+    scanned: false,
   });
   const [prefs, setPrefs] = useState<Prefs>({ hideUrl: false });
   const [phone, setPhone] = useState<PhoneMirror | null>(null);
+  const phoneRef = useRef(phone);
+  phoneRef.current = phone;
 
   const localRef = useRef(local);
   const modeRef = useRef(mode);
@@ -100,7 +103,7 @@ export function ShowProvider({
         if (modeRef.current !== "deck") return null;
         const slide = clamp(i);
         if (slide === s.slide) return null;
-        const next: Local = { ...s, slide, from: s.slide, dir: slide > s.slide ? 1 : -1 };
+        const next: Local = { ...s, slide, from: s.slide, dir: slide > s.slide ? 1 : -1, scanned: false };
         // Going back from a finished payment to the demo or earlier starts the
         // payment over: the phone returns to its checkout page.
         if (slide < s.slide && slide < CEREMONY_INDEX && isPaid(s.phase)) {
@@ -132,6 +135,7 @@ export function ShowProvider({
         paidAt: null,
         method: null,
         quiet: false,
+        scanned: false,
         ...(modeRef.current === "deck" && s.slide !== 0 ? { slide: 0, from: s.slide, dir: -1 as const } : {}),
       }));
       // R also frees the paired phone, so the live-phone slide shows its QR again.
@@ -149,8 +153,21 @@ export function ShowProvider({
           ? null
           : { ...s, phase: "approved", paidAt: Date.now(), method: payment.defaultMethod, quiet: false },
       );
+    // The pairing QR is only for show: on the live demo, "next" skips it and
+    // the on-screen iPhone goes straight to the checkout.
+    const skipScan = () => {
+      const s = localRef.current;
+      if (modeRef.current !== "deck" || s.slide !== DEMO_INDEX || s.scanned || phoneRef.current || isPaid(s.phase)) return false;
+      commit({ ...s, scanned: true });
+      return true;
+    };
     return {
-      next: () => (localRef.current.slide === CEREMONY_INDEX && !isPaid(localRef.current.phase) ? complete() : goto(localRef.current.slide + 1)),
+      next: () => {
+        const s = localRef.current;
+        if (s.slide === CEREMONY_INDEX && !isPaid(s.phase)) return complete();
+        if (skipScan()) return;
+        goto(s.slide + 1);
+      },
       prev: () => goto(localRef.current.slide - 1),
       goto,
       pay,
@@ -165,7 +182,7 @@ export function ShowProvider({
         else goto(s.slide + 1);
       },
     };
-  }, [act]);
+  }, [act, commit]);
 
   // ── server → screen ────────────────────────────────────────────────────
   const adopt = useCallback(
@@ -175,6 +192,7 @@ export function ShowProvider({
       if (modeRef.current === "deck") {
         next.slide = clamp(s.slide);
         if (next.slide !== cur.slide) {
+          next.scanned = false;
           next.dir = next.slide > cur.slide ? 1 : -1;
           next.from = cur.slide;
         }

@@ -17,6 +17,8 @@ export interface Local {
   dir: 1 | -1;
   /** the slide we arrived from (lets a slide play a hand-off from its neighbour) */
   from: number;
+  /** on the live demo: "next" skipped the pairing QR, so a stand-in phone shows the checkout */
+  scanned: boolean;
 }
 
 export interface Prefs {
