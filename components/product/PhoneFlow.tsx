@@ -83,7 +83,7 @@ export function PhoneFlow(p: PhoneFlowProps) {
         <motion.div key="receipt" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade} >
           <NavBar title={receiptCopy.navTitle} onBack={() => p.onView?.("success")} />
           <Receipt paidAt={p.paidAt} method={p.paidMethod} />
-          <div className="mt-4 text-[16px]">
+          <div className="mt-6 text-[16px]">
             <PrimaryButton onClick={p.onDone} data-testid={p.mirror ? undefined : "done"} tabIndex={p.mirror ? -1 : undefined}>
               {receiptDone}
             </PrimaryButton>
@@ -98,15 +98,15 @@ export function PhoneFlow(p: PhoneFlowProps) {
 
 function NavBar({ title, onBack }: { title: string; onBack?: () => void }) {
   return (
-    <div className="relative mb-2 flex h-11 items-center justify-center">
+    <div className="relative mb-4 flex h-14 items-center justify-center">
       <button
         type="button"
         onClick={onBack}
         aria-label="Back"
         data-testid="nav-back"
-        className="absolute left-0 flex size-10 items-center justify-center rounded-full text-ui-ink active:bg-ui-line/60"
+        className="absolute left-0 flex size-12 items-center justify-center rounded-full border border-ui-line bg-ui-surface text-ui-ink shadow-[0_2px_8px_-2px_rgba(13,31,60,0.16)] active:bg-ui-line/60"
       >
-        <Icon name="chevronLeft" className="size-6" />
+        <Icon name="chevronLeft" className="size-7" />
       </button>
       <h1 className="text-[17px] font-semibold">{title}</h1>
     </div>
@@ -120,23 +120,23 @@ const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "del"];
 function Pin({ pin, paidMethod, method, onPinKey, onConfirm, disabled, mirror }: PhoneFlowProps) {
   const full = pin >= PIN_LENGTH;
   return (
-    <div className="rounded-[20px] border border-ui-line bg-ui-surface px-4 pt-5 pb-5 shadow-[0_8px_24px_-12px_rgba(13,31,60,0.18)]" data-testid={mirror ? undefined : "pin-screen"}>
+    <div className="rounded-[20px] border border-ui-line bg-ui-surface px-5 pt-7 pb-7 shadow-[0_8px_24px_-12px_rgba(13,31,60,0.18)]" data-testid={mirror ? undefined : "pin-screen"}>
       <div className="text-center">
         <p className="text-[13px] text-ui-muted">
           {pinCopy.payingTo} {payment.merchant}
         </p>
-        <p className="mt-1 flex items-baseline justify-center gap-1.5">
+        <p className="mt-2 flex items-baseline justify-center gap-1.5">
           <span className="text-[14px] text-ui-muted">{payment.currency}</span>
           <span className="tabular text-[34px] leading-tight font-semibold tracking-[-0.02em]">{payment.amountText}</span>
         </p>
-        <p className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-ui-canvas px-3 py-1 text-[13px]">
+        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-ui-canvas px-3 py-1.5 text-[13px]">
           <Icon name="lock" className="size-3.5 text-ui-success" /> {methodName(paidMethod ?? method)}
         </p>
       </div>
 
-      <h2 className="mt-6 text-center text-[17px] font-medium">{pinCopy.prompt}</h2>
-      <p className="mt-1 text-center text-[13px] text-ui-muted">{pinCopy.hint}</p>
-      <div className="mt-4 flex justify-center gap-3" data-testid={mirror ? undefined : "pin-dots"} data-count={pin}>
+      <h2 className="mt-9 text-center text-[17px] font-medium">{pinCopy.prompt}</h2>
+      <p className="mt-1.5 text-center text-[13px] text-ui-muted">{pinCopy.hint}</p>
+      <div className="mt-6 flex justify-center gap-3" data-testid={mirror ? undefined : "pin-dots"} data-count={pin}>
         {Array.from({ length: PIN_LENGTH }, (_, i) => (
           <span
             key={i}
@@ -147,7 +147,7 @@ function Pin({ pin, paidMethod, method, onPinKey, onConfirm, disabled, mirror }:
         ))}
       </div>
 
-      <div className="mt-5 grid grid-cols-3 gap-2">
+      <div className="mt-8 grid grid-cols-3 gap-3">
         {KEYS.map((k, i) =>
           k === "" ? (
             <span key={i} />
@@ -158,7 +158,7 @@ function Pin({ pin, paidMethod, method, onPinKey, onConfirm, disabled, mirror }:
               onClick={() => onPinKey?.(k)}
               aria-label={k === "del" ? "Delete" : k}
               tabIndex={mirror ? -1 : undefined}
-              className="flex h-13 items-center justify-center rounded-xl bg-ui-canvas text-[22px] font-medium active:bg-ui-line"
+              className="flex h-15 items-center justify-center rounded-xl bg-ui-canvas text-[22px] font-medium active:bg-ui-line"
             >
               {k === "del" ? <span className="text-[20px] text-ui-muted">⌫</span> : k}
             </button>
@@ -166,7 +166,7 @@ function Pin({ pin, paidMethod, method, onPinKey, onConfirm, disabled, mirror }:
         )}
       </div>
 
-      <div className="mt-5 text-[17px]">
+      <div className="mt-8 text-[17px]">
         <PrimaryButton onClick={onConfirm} disabled={!full || disabled} data-testid={mirror ? undefined : "confirm-pin"} tabIndex={mirror ? -1 : undefined}>
           {pinCopy.confirm}
         </PrimaryButton>
@@ -187,7 +187,7 @@ function Checkout({ method, onMethod, onPay, disabled, tab, onTab, phone, onPhon
   );
 
   return (
-    <div className="rounded-[20px] border border-ui-line bg-ui-surface px-4 pt-4 pb-5 shadow-[0_8px_24px_-12px_rgba(13,31,60,0.18)]">
+    <div className="rounded-[20px] border border-ui-line bg-ui-surface px-5 pt-6 pb-6 shadow-[0_8px_24px_-12px_rgba(13,31,60,0.18)]">
       <div className="flex items-center justify-between">
         <Logo variant="horizontal" tone="dark" className="text-[26px]" />
         <span className="text-[13px]">
@@ -195,9 +195,9 @@ function Checkout({ method, onMethod, onPay, disabled, tab, onTab, phone, onPhon
         </span>
       </div>
 
-      <section className="mt-3 rounded-2xl border border-ui-line px-4 py-3">
+      <section className="mt-6 rounded-2xl border border-ui-line px-4 py-4">
         <p className="text-[12px] tracking-[0.18em] text-ui-muted">{checkoutCopy.orderSummary}</p>
-        <dl className="mt-3 space-y-2 border-b border-ui-line pb-3 text-[14px]">
+        <dl className="mt-4 space-y-3 border-b border-ui-line pb-4 text-[14px]">
           <div className="flex justify-between gap-4">
             <dt className="text-ui-muted">{checkoutCopy.merchant}</dt>
             <dd className="font-medium">{payment.merchant}</dd>
@@ -207,7 +207,7 @@ function Checkout({ method, onMethod, onPay, disabled, tab, onTab, phone, onPhon
             <dd className="text-right">{payment.description}</dd>
           </div>
         </dl>
-        <div className="mt-3 flex items-center justify-between">
+        <div className="mt-4 flex items-center justify-between">
           <span className="font-semibold">{checkoutCopy.amount}</span>
           <span className="flex min-w-[150px] items-center justify-between gap-3 rounded-xl border border-ui-line bg-ui-canvas px-3.5 py-2.5">
             <span className="text-[13px] text-ui-muted">{payment.currency}</span>
@@ -216,16 +216,16 @@ function Checkout({ method, onMethod, onPay, disabled, tab, onTab, phone, onPhon
         </div>
       </section>
 
-      <h2 className="mt-4 text-[17px] font-medium">{checkoutCopy.selectMethod}</h2>
-      <p className="text-[13px] text-ui-muted">{checkoutCopy.selectHint}</p>
+      <h2 className="mt-9 text-[17px] font-medium">{checkoutCopy.selectMethod}</h2>
+      <p className="mt-1 text-[13px] text-ui-muted">{checkoutCopy.selectHint}</p>
 
-      <div className="mt-3 grid grid-cols-2 rounded-full bg-ui-canvas p-1 text-[14px]">
+      <div className="mt-5 grid grid-cols-2 rounded-full bg-ui-canvas p-1 text-[14px]">
         {(["wallets", "banks"] as const).map((t) => (
           <button
             key={t}
             type="button"
             onClick={() => setTab(t)}
-            className={`rounded-full py-2 ${tab === t ? "bg-ui-surface font-medium shadow-[0_1px_4px_rgba(13,31,60,0.12)]" : "text-ui-muted"}`}
+            className={`rounded-full py-2.5 ${tab === t ? "bg-ui-surface font-medium shadow-[0_1px_4px_rgba(13,31,60,0.12)]" : "text-ui-muted"}`}
           >
             {t === "wallets" ? checkoutCopy.wallets : checkoutCopy.banks}
           </button>
@@ -233,14 +233,14 @@ function Checkout({ method, onMethod, onPay, disabled, tab, onTab, phone, onPhon
       </div>
 
       {tab === "wallets" ? (
-        <div className={`mt-3 grid gap-2.5 ${wallets.length > 1 ? "grid-cols-2" : "grid-cols-1"}`} data-testid={mirror ? undefined : "wallets"}>
+        <div className={`mt-5 grid gap-3 ${wallets.length > 1 ? "grid-cols-2" : "grid-cols-1"}`} data-testid={mirror ? undefined : "wallets"}>
           {wallets.map((m) => (
             <MethodTile key={m.id} m={m} selected={method === m.id} onSelect={pick} big />
           ))}
         </div>
       ) : (
         <>
-          <label className="mt-3 flex items-center gap-2 rounded-xl bg-ui-canvas px-3 py-2.5 text-[14px] text-ui-muted">
+          <label className="mt-4 flex items-center gap-2 rounded-xl bg-ui-canvas px-3 py-3 text-[14px] text-ui-muted">
             <Icon name="search" className="size-4" />
             <input
               readOnly={mirror}
@@ -251,7 +251,7 @@ function Checkout({ method, onMethod, onPay, disabled, tab, onTab, phone, onPhon
               className="w-full bg-transparent text-ui-ink outline-none placeholder:text-ui-muted"
             />
           </label>
-          <div className="mt-3 grid grid-cols-3 gap-2">
+          <div className="mt-4 grid grid-cols-3 gap-2.5">
             {shownBanks.map((m) => (
               <MethodTile key={m.id} m={m} selected={method === m.id} onSelect={pick} />
             ))}
@@ -272,8 +272,8 @@ function Checkout({ method, onMethod, onPay, disabled, tab, onTab, phone, onPhon
         </>
       )}
 
-      <label className="mt-4 block text-[14px] font-medium">{checkoutCopy.phone}</label>
-      <div className="mt-2 flex overflow-hidden rounded-xl border border-ui-line bg-ui-canvas">
+      <label className="mt-9 block text-[14px] font-medium">{checkoutCopy.phone}</label>
+      <div className="mt-2.5 flex overflow-hidden rounded-xl border border-ui-line bg-ui-canvas">
         <span className="flex items-center gap-1 border-r border-ui-line px-3 text-[14px]">
           +251 <Icon name="chevronDown" className="size-3.5 text-ui-muted" />
         </span>
@@ -286,16 +286,16 @@ function Checkout({ method, onMethod, onPay, disabled, tab, onTab, phone, onPhon
           tabIndex={mirror ? -1 : undefined}
           value={phone}
           onChange={(e) => onPhone?.(e.target.value.replace(/[^\d ]/g, "").slice(0, 14))}
-          className={`w-full bg-transparent px-3 py-2.5 text-[15px] outline-none placeholder:text-ui-muted ${mirror ? "tracking-[0.2em]" : ""}`}
+          className={`w-full bg-transparent px-3 py-3.5 text-[15px] outline-none placeholder:text-ui-muted ${mirror ? "tracking-[0.2em]" : ""}`}
           data-testid={mirror ? undefined : "phone-number"}
         />
       </div>
-      <p className="mt-1.5 text-[12px] text-ui-muted">{checkoutCopy.phoneHint}</p>
+      <p className="mt-2 text-[12px] text-ui-muted">{checkoutCopy.phoneHint}</p>
 
-      <p className="mt-4 flex items-center justify-center gap-1.5 text-[12px] text-ui-muted">
+      <p className="mt-10 flex items-center justify-center gap-1.5 text-[12px] text-ui-muted">
         <Icon name="lock" className="size-3.5 text-ui-success" /> {checkoutCopy.secure}
       </p>
-      <div className="mt-3 text-[17px]">
+      <div className="mt-5 text-[17px]">
         <PrimaryButton onClick={onPay} disabled={disabled} data-testid={mirror ? "mirror-pay" : "pay"} aria-label="Pay" tabIndex={mirror ? -1 : undefined}>
           {checkoutCopy.pay}
         </PrimaryButton>
@@ -310,7 +310,7 @@ function MethodTile({ m, selected, onSelect, big = false }: { m: Method; selecte
       type="button"
       onClick={() => onSelect(m.id)}
       aria-pressed={selected}
-      className={`flex flex-col items-center justify-center gap-1.5 rounded-xl border px-1.5 text-center ${big ? "py-3" : "py-2.5"} ${
+      className={`flex flex-col items-center justify-center gap-1.5 rounded-xl border px-1.5 text-center ${big ? "py-4" : "py-3"} ${
         selected ? "border-ui-button ring-2 ring-ui-button/20" : "border-ui-line"
       }`}
     >

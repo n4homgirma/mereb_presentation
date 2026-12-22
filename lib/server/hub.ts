@@ -169,6 +169,14 @@ export function applyControl(body: ControlBody): boolean {
     }
   }
 
+  // The deck's finale has no "awaiting" screen: moving onto it is always
+  // "Mereb Pay is now live", with or without the demo payment.
+  if ((body.action === "next" || body.action === "goto") && s.slide === ceremony && s.slide !== h.state.slide && s.phase !== "paid") {
+    s.phase = "paid";
+    s.paidAt = Date.now();
+    s.method = cleanMethod(body.method) ?? "telebirr";
+  }
+
   const changed =
     s.slide !== h.state.slide ||
     s.phase !== h.state.phase ||

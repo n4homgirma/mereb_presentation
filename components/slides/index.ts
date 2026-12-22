@@ -20,6 +20,22 @@ import { CeremonySlide } from "./CeremonySlide";
 import { MerchantIntroSlide, MerchantOutroSlide, featureSlide } from "./MerchantSlides";
 import { merchantFeatures } from "@/content/merchant";
 import { LivePhoneSlide } from "./LivePhoneSlide";
+import {
+  AgendaSlide,
+  AsksSlide,
+  ChallengesSlide,
+  DocumentsSlide,
+  GatewaySlide,
+  JourneyPart1Slide,
+  JourneyPart2Slide,
+  PartnersSlide,
+  PilotSlide,
+  StandTodaySlide,
+  TeamReadySlide,
+  ThankYouSlide,
+  WhoWeAreSlide,
+} from "./ReportSlides";
+import { MerebSlide, PurposeSlide } from "./PurposeSlides";
 
 export interface SlideDef {
   id: string;
@@ -38,7 +54,10 @@ export interface SlideDef {
 const slug = (s: string) => s.toLowerCase().replace(/&/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export const SLIDES: SlideDef[] = [
-  { id: "title", section: "about", label: "Mereb Pay soft launch & demo", Component: TitleSlide, chrome: false },
+  // Opening: the status report's title, then the agenda for the whole deck.
+  { id: "title", section: "intro", label: "Mereb Pay: From Licence to Launch", Component: TitleSlide, chrome: false },
+  { id: "agenda", section: "intro", label: "What I will cover today", Component: AgendaSlide, chrome: true },
+  // How Mereb Pay works, for merchants.
   { id: "what-is", section: "about", label: "What is Mereb Pay?", Component: WhatIsSlide, chrome: true },
   { id: "getting-started", section: "about", label: "Getting started", Component: GettingStartedSlide, chrome: true },
   { id: "customer-pays", section: "about", label: "What happens when a customer pays", Component: CustomerPaysSlide, chrome: true },
@@ -47,6 +66,21 @@ export const SLIDES: SlideDef[] = [
   { id: "your-money", section: "about", label: "Your money", Component: YourMoneySlide, chrome: true },
   { id: "track-and-help", section: "about", label: "Track sales and get help", Component: TrackAndHelpSlide, chrome: true },
   { id: "closing", section: "about", label: "Your whole business, in your pocket", Component: ClosingSlide, chrome: true },
+  // The six-month status report (content/report.ts).
+  { id: "stand-today", section: "report", label: "Where we stand today", Component: StandTodaySlide, chrome: true },
+  { id: "gateway", section: "report", label: "What a payment gateway is", Component: GatewaySlide, chrome: true },
+  { id: "who-we-are", section: "report", label: "Who Mereb Pay is", Component: WhoWeAreSlide, chrome: true },
+  // Vision, mission and values (content/strategy.ts), then the MEREB showstopper:
+  // full screen, and the network's wave sweeps across as the letters ignite.
+  { id: "purpose", section: "report", label: "Vision, mission and values", Component: PurposeSlide, chrome: true },
+  { id: "mereb", section: "report", label: "We are MEREB", Component: MerebSlide, chrome: false },
+  { id: "journey-1", section: "report", label: "Our journey, part 1", Component: JourneyPart1Slide, chrome: true },
+  { id: "journey-2", section: "report", label: "Our journey, part 2", Component: JourneyPart2Slide, chrome: true },
+  { id: "documents", section: "report", label: "Documents, policies and manuals", Component: DocumentsSlide, chrome: true },
+  { id: "partners", section: "report", label: "Technology and partners", Component: PartnersSlide, chrome: true },
+  { id: "team-ready", section: "report", label: "People, office and governance", Component: TeamReadySlide, chrome: true },
+  { id: "challenges", section: "report", label: "Challenges and how we solved them", Component: ChallengesSlide, chrome: true },
+  { id: "pilot", section: "report", label: "Soft launch and next steps", Component: PilotSlide, chrome: true },
   // How merchants use Mereb Pay: a MacBook logs in (a cursor clicks Login on
   // the way to the first feature), then one slide per dashboard sidenav item.
   { id: "merchants", section: "merchants", label: "How merchants use Mereb Pay", Component: MerchantIntroSlide, chrome: true, scene: "merchant" },
@@ -62,6 +96,9 @@ export const SLIDES: SlideDef[] = [
   { id: "live-phone", label: "Live demo", Component: LivePhoneSlide, chrome: true, scene: "merchant" },
   // The finale: "Mereb Pay is now live" with the first transaction card.
   { id: "ceremony", label: "Mereb Pay is now live", Component: CeremonySlide, chrome: false },
+  // After the finale: the report's asks, and thank you.
+  { id: "asks", section: "close", label: "What we ask of our stakeholders", Component: AsksSlide, chrome: true },
+  { id: "thank-you", section: "close", label: "Thank you", Component: ThankYouSlide, chrome: false },
 ];
 
 /** Skip on the phone: the first slide of the next section (or the last slide). */

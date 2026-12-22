@@ -4,10 +4,7 @@
  */
 import type { IconName } from "@/components/ui/Icon";
 
-export const title = {
-  headline: "Mereb Pay\nSoft Launch & Demo", // \n = line break
-  date: "22 DECEMBER 2026",
-};
+// The title slide now uses the status report's title: see content/report.ts (reportTitle).
 
 export const whatIs = {
   eyebrow: "Overview",

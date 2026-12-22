@@ -7,6 +7,17 @@ export const DEVICE_W = 390;
 export const DEVICE_H = 844;
 export const STATUS_H = 54;
 
+/** Tailwind's spacing and radius scale at a phone's 16px rem, whatever the stage's root size. */
+const PHONE_UNITS = {
+  "--spacing": "4px",
+  "--radius-sm": "4px",
+  "--radius-md": "6px",
+  "--radius-lg": "8px",
+  "--radius-xl": "12px",
+  "--radius-2xl": "16px",
+  "--radius-3xl": "24px",
+} as React.CSSProperties;
+
 /** iPhone proportions (screen 390×844 pt plus bezel and titanium band). */
 export const PHONE_ASPECT = 0.4865;
 
@@ -15,6 +26,12 @@ export const PHONE_ASPECT = 0.4865;
  * live status-bar clock. Children are laid out in a 390px-wide phone screen
  * (below the status bar) and scaled to fit the frame, so phone UI written in
  * px looks exactly as it does on a real phone. Width comes from the parent.
+ *
+ * The stage scales the root font size with the window, so rem-based Tailwind
+ * spacing (mt-4, size-12, gap-3…) and radii would shrink inside the phone
+ * while its px text did not: the screen looked cramped on smaller windows.
+ * PHONE_UNITS pins them to a real phone's 16px rem; the frame's scale(k)
+ * then sizes everything together.
  */
 export function IPhone({
   children,
@@ -76,7 +93,7 @@ export function IPhone({
                 <span className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(125deg,rgba(255,255,255,0.14),rgba(255,255,255,0)_38%,rgba(255,255,255,0)_70%,rgba(255,255,255,0.06))]" />
               )}
               {k > 0 && (
-                <div className="absolute top-0 left-0 origin-top-left" style={{ width: DEVICE_W, height: DEVICE_H, transform: `scale(${k})` }}>
+                <div className="absolute top-0 left-0 origin-top-left" style={{ width: DEVICE_W, height: DEVICE_H, transform: `scale(${k})`, ...PHONE_UNITS }}>
                   {/* status bar + Dynamic Island */}
                   <div
                     className={`absolute inset-x-0 top-0 z-10 flex items-center justify-between px-[34px] text-[16px] font-semibold transition-colors duration-700 ${glass ? "bg-transparent text-white" : "bg-ui-canvas text-ui-ink"}`}

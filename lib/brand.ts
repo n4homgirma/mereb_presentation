@@ -16,6 +16,9 @@ export const colors = {
   cloud: "#F5F6F1",
   /** Warning — unfilled placeholders only */
   warning: "#FFD37A",
+  /** Status report partner table only: complete (green) and in progress (amber) */
+  statusDone: "#6BD88F",
+  statusPending: "#F2A93B",
 } as const;
 
 export type BrandColor = keyof typeof colors;
@@ -84,6 +87,8 @@ export function cssVariables(): Record<string, string> {
     "--mp-aqua": colors.aqua,
     "--mp-cloud": colors.cloud,
     "--mp-warning": colors.warning,
+    "--mp-status-done": colors.statusDone,
+    "--mp-status-pending": colors.statusPending,
     "--mp-ui-surface": productColors.surface,
     "--mp-ui-canvas": productColors.canvas,
     "--mp-ui-line": productColors.line,

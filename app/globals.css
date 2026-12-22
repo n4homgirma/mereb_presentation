@@ -7,6 +7,8 @@
   --color-aqua: var(--mp-aqua);
   --color-cloud: var(--mp-cloud);
   --color-warning: var(--mp-warning);
+  --color-done: var(--mp-status-done);
+  --color-pending: var(--mp-status-pending);
   --color-ui-surface: var(--mp-ui-surface);
   --color-ui-canvas: var(--mp-ui-canvas);
   --color-ui-line: var(--mp-ui-line);

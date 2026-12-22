@@ -157,7 +157,7 @@ async function shot(name, label) {
   shots.push({ file, label });
 }
 
-// ── 1 + 2: walk all ten slides with the arrow keys ─────────────────────
+// ── 1 + 2: walk every slide with the arrow keys ────────────────────────
 await screen.keyboard.press("Home");
 await sleep(1400);
 const { count: slideCount, ceremonyIndex: CER } = await screen.evaluate(async () => (await (await fetch("/api/config")).json()).state);
@@ -167,21 +167,31 @@ const slideIds = [];
 for (let i = 0; i < slideCount; i++) {
   if (i > 0) await screen.keyboard.press("ArrowRight");
   await sleep(1900); // let entrance animations settle
+  // On the demo, the first → skips the scan QR (the checkout shows); the next one moves on.
+  if (i > 0 && slideIds[i - 1] === "live-phone" && (await slideIndex()) === i - 1) {
+    await screen.keyboard.press("ArrowRight");
+    await sleep(1900);
+  }
   const idx = await slideIndex();
   if (idx !== i) walkOk = false;
   const id = await screen.locator('[data-testid="stage"]').getAttribute("data-slide-id");
   slideIds.push(id);
   const probs = await layoutProblems();
   if (probs.length) overflowReport.push(`${i + 1} ${id}: ${probs.join("; ")}`);
-  if (i <= CER) await shot(`slide-${String(i + 1).padStart(2, "0")}`, `${i + 1} · ${id}${i === CER ? " (standby)" : ""}`);
+  await shot(`slide-${String(i + 1).padStart(2, "0")}`, `${i + 1} · ${id}`);
 }
 const DEMO = slideIds.indexOf("live-phone");
 check(`Arrow keys walk all ${slideCount} slides`, walkOk);
+// title + agenda → about Mereb Pay → the status report → merchants → demo → finale → asks → thank you
+const REPORT = ["stand-today", "gateway", "who-we-are", "purpose", "mereb", "journey-1", "journey-2", "documents", "partners", "team-ready", "challenges", "pilot"];
+const inOrder = (ids) => ids.every((id, i) => slideIds.indexOf(id) >= 0 && (i === 0 || slideIds.indexOf(id) === slideIds.indexOf(ids[i - 1]) + 1));
 check(
-  "Running order: merchant section (intro + 12 features + outro) right before the demo, demo then finale",
-  slideIds.indexOf("merchants") >= 0 && slideIds.filter((id) => id.startsWith("feature-")).length === 12 &&
-    slideIds.indexOf("merchants-out") === DEMO - 1 && !slideIds.includes("first-transaction") &&
-    slideIds.indexOf("merchants") < DEMO && !slideIds.includes("dashboard") && DEMO === CER - 1 && CER === slideCount - 1 &&
+  "Running order: title, agenda, about, the report (with vision, mission, values and MEREB), merchants (intro + 12 features + outro), demo, finale, asks, thank you",
+  slideIds[0] === "title" && slideIds[1] === "agenda" && slideIds[2] === "what-is" &&
+    inOrder(["closing", ...REPORT, "merchants"]) &&
+    slideIds.filter((id) => id.startsWith("feature-")).length === 12 &&
+    slideIds.indexOf("merchants-out") === DEMO - 1 && DEMO === CER - 1 &&
+    slideIds[CER + 1] === "asks" && slideIds[CER + 2] === "thank-you" && CER + 2 === slideCount - 1 &&
     !slideIds.includes("payment-success") && !slideIds.includes("receipt"),
   slideIds.join(" → "),
 );
@@ -250,17 +260,20 @@ await screen.keyboard.press("ArrowLeft");
 await sleep(300);
 check("ArrowLeft goes back", (await slideIndex()) === slideCount - 2);
 
-// the finale waits on standby; there is no "ready" or "processing" screen there any more
+// The scan QR is for show: on the demo, → skips it to the checkout; → again
+// opens the finale, which has no "awaiting" screen: it is always "now live".
 await screen.keyboard.press("End");
-await sleep(500);
+await sleep(1200);
 await screen.keyboard.press("ArrowRight");
-await sleep(900);
-await screen.keyboard.press("Space");
-await sleep(900);
+await sleep(1500);
+const skippedTo = { slide: await slideIndex(), view: await screen.locator('[data-testid="phone-mirror"]').getAttribute("data-view").catch(() => null) };
+await screen.keyboard.press("ArrowRight");
+await sleep(2500);
 check(
-  "Finale before paying: standby only (no READY / processing screens; Space there does not pay)",
-  (await slideIndex()) === CER && (await phaseOf()) === "standby" && (await screen.getByText("READY", { exact: true }).count()) === 0,
-  `slide=${await slideIndex()} phase=${await phaseOf()}`,
+  "Demo: → skips the scan to the checkout; → again opens the finale straight on \"now live\" (no awaiting screen)",
+  skippedTo.slide === DEMO && skippedTo.view === "checkout" &&
+    (await slideIndex()) === CER && (await phaseOf()) === "approved" && (await screen.locator('[data-testid="now-live"]').count()) === 1,
+  `skip=${skippedTo.slide}/${skippedTo.view} slide=${await slideIndex()} phase=${await phaseOf()}`,
 );
 
 // Keyboard only: End → Space pays ON the demo slide (confetti there, no jump)
@@ -316,20 +329,20 @@ const afterNext = await slideIndex();
 await phone.locator('[data-testid="prev"]').tap();
 await sleep(700);
 check("Phone ← / → drive the screen", afterNext === before + 1 && (await slideIndex()) === before);
-// Skip: on to the next section (slide 1 → the merchant section; a feature → the zoom-out)
+// Skip: on to the next section (title → about → the report → the merchant section)
 {
-  await phone.locator('[data-testid="skip"]').tap();
-  await sleep(800);
-  const s1 = await slideIndex();
-  await phone.locator('[data-testid="skip"]').tap();
-  await sleep(800);
-  const s2 = await slideIndex();
+  const skips = [];
+  for (let i = 0; i < 3; i++) {
+    await phone.locator('[data-testid="skip"]').tap();
+    await sleep(800);
+    skips.push(slideIds[await slideIndex()]);
+  }
   const noArm = (await phone.locator('[data-testid="arm"]').count()) === 0;
   const resetLabel = (await phone.locator('[data-testid="reset"]').innerText()).trim();
   check(
-    "Phone Skip jumps by section (about → merchants → zoom-out); no Arm button; Reset is labelled Reset",
-    slideIds[s1] === "merchants" && slideIds[s2] === "merchants-out" && noArm && resetLabel.toLowerCase() === "reset",
-    `skip1=${slideIds[s1]} skip2=${slideIds[s2]} arm=${!noArm} reset="${resetLabel}"`,
+    "Phone Skip jumps by section (title → about → report → merchants); no Arm button; Reset is labelled Reset",
+    skips.join(",") === "what-is,stand-today,merchants" && noArm && resetLabel.toLowerCase() === "reset",
+    `skips=${skips.join(" → ")} arm=${!noArm} reset="${resetLabel}"`,
   );
   await screen.keyboard.press("Home");
   await sleep(700);
@@ -452,7 +465,11 @@ check(
 await intruder.ctx.close();
 await screen.keyboard.press("r");
 await sleep(800);
-check("R on the laptop frees the paired phone (QR comes back)", (await cfgNow()).phone === null && (await screen.locator('[data-testid="pair-qr"]').count()) === 1);
+// R also returns to the first slide: go back to the demo to see the scan code again
+const freed = (await cfgNow()).phone === null;
+await screen.keyboard.press("End");
+await sleep(1500);
+check("R on the laptop frees the paired phone (QR comes back)", freed && (await screen.locator('[data-testid="pair-qr"]').count()) === 1);
 await presenter.ctx.close();
 
 // ── 4: console ─────────────────────────────────────────────────────────

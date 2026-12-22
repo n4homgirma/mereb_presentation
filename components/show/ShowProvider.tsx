@@ -14,9 +14,20 @@ import { Confetti } from "./Confetti";
 import { Hud } from "./Hud";
 
 const LAST = SLIDES.length - 1;
+const MEREB_INDEX = SLIDES.findIndex((s) => s.id === "mereb");
 const clamp = (n: number) => Math.min(LAST, Math.max(0, n));
 const isPaid = (p: LocalPhase) => p === "processing" || p === "approved";
 const toServer = (p: LocalPhase): ServerPhase => (isPaid(p) ? "paid" : p);
+
+/**
+ * The deck's finale has no "awaiting" screen: arriving on it is always
+ * "Mereb Pay is now live", whether or not the demo payment was made.
+ */
+function onFinale(s: Local): Local {
+  if (s.slide !== CEREMONY_INDEX || s.phase === "approved") return s;
+  if (s.phase === "processing") return { ...s, phase: "approved", quiet: false };
+  return { ...s, phase: "approved", paidAt: Date.now(), method: payment.defaultMethod, quiet: false };
+}
 
 function newClientId() {
   return `screen-${Math.random().toString(36).slice(2, 10)}`;
@@ -109,7 +120,7 @@ export function ShowProvider({
         if (slide < s.slide && slide < CEREMONY_INDEX && isPaid(s.phase)) {
           Object.assign(next, { phase: "standby", paidAt: null, method: null, quiet: false });
         }
-        return next;
+        return onFinale(next);
       });
     const pay = () =>
       act((s) =>
@@ -222,6 +233,10 @@ export function ShowProvider({
         }
       } else if (s.method !== cur.method) {
         next.method = s.method;
+      }
+      // Arriving on the finale while the demo payment is still processing: now live.
+      if (modeRef.current === "deck" && next.slide === CEREMONY_INDEX && next.phase === "processing") {
+        Object.assign(next, { phase: "approved", quiet: false });
       }
       const same =
         next.slide === cur.slide && next.phase === cur.phase && next.paidAt === cur.paidAt && next.quiet === cur.quiet && next.method === cur.method;
@@ -346,7 +361,15 @@ export function ShowProvider({
   // ── network intensity follows the ceremony ────────────────────────────
   const onCeremony = mode === "ceremony" || local.slide === CEREMONY_INDEX;
   const onDemo = mode === "deck" && local.slide === DEMO_INDEX;
-  const netMode: NetMode = !(onCeremony || onDemo)
+  // "We are MEREB": the wavefront sweeps across as the letters ignite, each time the slide opens.
+  const onMereb = mode === "deck" && local.slide === MEREB_INDEX;
+  const [merebWave, setMerebWave] = useState(0);
+  useEffect(() => {
+    if (onMereb) setMerebWave((k) => k + 1);
+  }, [onMereb]);
+  const netMode: NetMode = onMereb
+    ? "wave"
+    : !(onCeremony || onDemo)
     ? "calm"
     : local.phase === "armed"
       ? "armed"
@@ -369,7 +392,7 @@ export function ShowProvider({
   return (
     <ShowContext.Provider value={value}>
       <MotionConfig reducedMotion="user">
-        <NetworkCanvas mode={netMode} waveKey={local.phase === "processing" ? local.waveKey : 0} />
+        <NetworkCanvas mode={netMode} waveKey={onMereb ? 1_000_000 + merebWave : local.phase === "processing" ? local.waveKey : 0} />
         <div className="stage-root">{children}</div>
         <Confetti fireKey={fireConfetti} />
         <Hud />

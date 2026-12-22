@@ -411,5 +411,9 @@ function CameraView({ url, hideUrl }: { url: string | null; hideUrl: boolean }) 
 
 /** The mirror follows the action: number + Pay sit low. Success stays at the top, so it is not cropped. */
 function mirrorFocus(phone: PhoneMirrorState, active: number) {
-  return (active === 3 || active === 4) && phone.view === "checkout" ? 1 : 0;
+  if (phone.view === "checkout") return active === 3 || active === 4 ? 1 : 0;
+  // PIN: the phone runs past the stage's bottom edge, so once typing starts,
+  // glide down to keep the keypad and Confirm in view.
+  if (phone.view === "pin") return (phone.pin ?? 0) > 0 ? 1 : 0;
+  return 0;
 }

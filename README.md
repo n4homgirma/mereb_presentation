@@ -6,26 +6,49 @@ The laptop keyboard runs the whole show by itself, with no phone, Wi-Fi or serve
 
 | Key | Does |
 |---|---|
-| **→**, **↓** or **Page Down** (clicker) | Next slide. On the live demo's scan code: skips the scan and shows the checkout on the on-screen iPhone. On the finale's *Awaiting first transaction* screen: straight to *Mereb Pay is now live*. |
+| **→**, **↓** or **Page Down** (clicker) | Next slide. On the live demo's scan code: skips the scan and shows the checkout on the on-screen iPhone. |
 | **←**, **↑** or **Page Up** (clicker) | Previous slide |
-| **Space** | Next slide. **On the live demo (slide 24) it makes the payment**; pressed again after paying, it opens the finale. On the finale's *Awaiting first transaction* screen: straight to *Mereb Pay is now live*. |
-| **End** | Jump to the live demo (slide 24) |
+| **Space** | Next slide. **On the live demo (slide 37) it makes the payment**; pressed again after paying, it opens the finale. |
+| **End** | Jump to the live demo (slide 37) |
 | **Home** | Back to the first slide |
-| **R** | Reset: back to the **first slide**, the finale to standby, **and unpair the phone** (the scan code comes back) |
+| **R** | Reset: back to the **first slide**, the payment to standby, **and unpair the phone** (the scan code comes back) |
 | **H** | Hide or show the phone address under the scan code on the live demo |
 | **F** | Fullscreen on or off |
 
 **The demo from the keyboard alone:** press **End**, then **Space** (pays: confetti, and a phone on screen shows *Payment successful*), then **Space** again for the finale, *Mereb Pay is now live*.
 
-### The running order (25 slides)
+### The running order (40 slides)
 
-1–5: Title → What is Mereb Pay → Getting started → How a customer pays → Ways to pay
-6–9: Connected → Your money → Track & help → Closing
-10: **How merchants use Mereb Pay**: a MacBook on the login screen with an iPhone beside it
-11–22: **One slide per dashboard feature.** Moving from 10 to 11, a cursor clicks **Login**, the dashboard loads and the camera zooms right in on the sidebar. Each → moves the highlight to the next sidebar item (Dashboard, Notifications, Wallet, Daily Limit, Customers, Transactions, Reports & Analytics, Support Ticket, Payment Methods, Refund Management, Chargebacks, Settlement) with its description on the right
-23: **First transaction**: the camera pulls back out to the MacBook (now on the dashboard) and the iPhone, whose button now reads **Scan QR**. "Mereb Pay has never processed a payment. That changes in a moment."
-24: **Live demo**: moving from 23 to 24, the cursor glides from the MacBook to **Scan QR** on the iPhone and clicks it. The MacBook fades away and the iPhone zooms to the centre of the screen, with nothing else around it (no logo, no progress bar): its screen is the camera, with the pairing QR code in the viewfinder. (Jumping here with **End** skips the click and goes straight to the centred phone.) Scan that code with the presenter's phone: the same iPhone moves to the left and mirrors it live, and the right side explains each step. **The payment happens here**: confetti on approval, then *Payment successful* and the receipt, all on this slide
-25: **Finale**: *Mereb Pay is now live*, with the first transaction card rising from the bottom (opened by **Done** on the phone's receipt, or **Space**)
+1: **Title**: *Mereb Pay: From Licence to Launch*, the six-month status report, with *Soft launch & demo* above it
+2: **What I will cover today**: the agenda for the whole deck
+
+**About Mereb Pay**
+3–6: What is Mereb Pay → Getting started → How a customer pays → Ways to pay
+7–10: Connected → Your money → Track & help → Closing
+
+**The six-month status report** (words in `content/report.ts`, each slide with the report's footer line)
+11: Where we stand today (six tiles)
+12: What a payment gateway is (five steps and the licence)
+13: Who Mereb Pay is (company facts, products ready at launch, payment methods)
+14: Our vision, mission and values (words in `content/strategy.ts`, from the Corporate Strategy FY2027–FY2029): each value carries its initial letter
+15: **We are MEREB**: full screen. As it opens, the network's wave sweeps left to right and the giant letters M E R E B ignite one by one as it passes; a thread links them, each letter unfolds its value (Merchant first, Ease, Reliability, Ethics, Better together), and a light sweeps across the word. It replays each time you arrive on the slide
+16–17: Our journey, step by step: Part 1 (licensing and company setup) and Part 2 (partners and launch readiness)
+18: Documents, policies and manuals
+19: Technology and partners (status table: green complete, amber in progress)
+20: People, office and governance
+21: Challenges and how we solved them
+22: Soft launch and next steps (the eight-week pilot)
+
+**Merchants and the demo**
+23: **How merchants use Mereb Pay**: a MacBook on the login screen with an iPhone beside it
+24–35: **One slide per dashboard feature.** Moving from 23 to 24, a cursor clicks **Login**, the dashboard loads and the camera zooms right in on the sidebar. Each → moves the highlight to the next sidebar item (Dashboard, Notifications, Wallet, Daily Limit, Customers, Transactions, Reports & Analytics, Support Ticket, Payment Methods, Refund Management, Chargebacks, Settlement) with its description on the right
+36: **First transaction**: the camera pulls back out to the MacBook (now on the dashboard) and the iPhone, whose button now reads **Scan QR**. "Mereb Pay has never processed a payment. That changes in a moment."
+37: **Live demo**: moving from 36 to 37, the cursor glides from the MacBook to **Scan QR** on the iPhone and clicks it. The MacBook fades away and the iPhone zooms to the centre of the screen, with nothing else around it (no logo, no progress bar): its screen is the camera, with the pairing QR code in the viewfinder. (Jumping here with **End** skips the click and goes straight to the centred phone.) Scan that code with the presenter's phone: the same iPhone moves to the left and mirrors it live, and the right side explains each step. **The payment happens here**: confetti on approval, then *Payment successful* and the receipt, all on this slide
+38: **Finale**: *Mereb Pay is now live*, with the first transaction card rising from the bottom (opened by **Done** on the phone's receipt, or **Space**)
+
+**After the finale**
+39: What we ask of our stakeholders (the five asks)
+40: Thank you (with the CEO's contact line)
 
 ---
 
@@ -50,12 +73,14 @@ If 7788 is already taken, the box tells you which port it used instead (for exam
 The phone shows the **Mereb Pay checkout** (ETB 100.00 to Mereb Pay):
 - Pick **Telebirr** (or a bank under *Banks*), enter a number, then tap **Pay**. Pay works **from any slide**: it jumps the screen to the live demo and pays there. Pay can't fire twice.
 - After paying, the phone shows *Payment successful*. Tap **View & download receipt**, then **Done** at the bottom of the receipt: the screen moves to the finale.
-- The dark strip at the bottom is for the presenter: the current slide number and title, with the phone's status (Paired / Live / Offline) beside them. **← / →** change slides. Blue **Skip** jumps to the start of the next section (slides 1–9 → the merchant section → past the 12 feature slides to the zoom-out → the demo → the finale). On the live demo (before paying) and on the finale's *Awaiting first transaction* screen, Skip goes straight to *Mereb Pay is now live*, without a demo payment. Red **Reset**: hold it about a second (it fills as you hold) to return everything to standby, the screen to the first slide and the phone to the checkout.
+- The dark strip at the bottom is for the presenter: the current slide number and title, with the phone's status (Paired / Live / Offline) beside them. **← / →** change slides. Blue **Skip** jumps to the start of the next section (title and agenda → About Mereb Pay → the status report → the merchant section → past the 12 feature slides to the zoom-out → the demo → the finale → the asks). Red **Reset**: hold it about a second (it fills as you hold) to return everything to standby, the screen to the first slide and the phone to the checkout.
 - The phone number box is for show only. Nothing typed there is sent anywhere.
 
-### Scanning in on slide 24
+### Scanning in on slide 37
 
-Slide 24 shows a QR code inside the on-screen iPhone's camera. Scan it with the presenter's phone camera. It opens the same checkout and **pairs** that phone: the code gives way to a large iPhone that mirrors it live (method, phone-number dots, scrolling; it scrolls down by itself to show the number and Pay), and the right side explains what's happening while the steps tick off. The number appears only as **+251 ●●● ●●● ●●●**; the digits never leave the phone. From then on **only that phone** can drive the show; any other phone that scans gets "Another phone is already paired". The laptop keyboard always works, and **R** frees the pairing. If the phone was already open on the checkout, scanning still works: it pairs the same phone.
+Slide 37 shows a QR code inside the on-screen iPhone's camera. Scan it with the presenter's phone camera. It opens the same checkout and **pairs** that phone: the code gives way to a large iPhone that mirrors it live (method, phone-number dots, scrolling; it scrolls down by itself to show the number and Pay), and the right side explains what's happening while the steps tick off. The number appears only as **+251 ●●● ●●● ●●●**; the digits never leave the phone. From then on **only that phone** can drive the show; any other phone that scans gets "Another phone is already paired". The laptop keyboard always works, and **R** frees the pairing. If the phone was already open on the checkout, scanning still works: it pairs the same phone.
+
+**The finale always opens on *Mereb Pay is now live*,** with the first transaction card, however you get there (→, Space, or the phone's →, Skip or Done), with or without a demo payment. There is no *Awaiting first transaction* screen in the deck. (The standalone `/ceremony` page still waits for a payment.)
 
 **Going back after paying starts the payment over.** Once the payment has gone through, going back (← on the laptop or the phone) from the finale or the demo to the demo or any earlier slide puts the show back to standby, and the phone returns to a fresh checkout page (no method picked, no number). Going forward again, you can run the payment once more. Moving forward never resets anything.
 
