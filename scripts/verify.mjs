@@ -223,31 +223,32 @@ check("No text overflow or clipped descenders at 1920×1080", overflowReport.len
     introStep === "intro" && sawCursor && first.step === "zoomed" && first.focus === "Dashboard" && second === "Notifications",
     `intro=${introStep} cursor=${sawCursor} first=${first.step}/${first.focus} next=${second}`,
   );
-  // outro → demo: back out to MacBook + iPhone, a hand taps "Scan QR",
-  // the phone zooms up and its screen turns see-through over the pairing QR
+  // outro → demo: back out to MacBook + iPhone, the cursor taps "Open checkout",
+  // the MacBook fades and the phone moves left, straight on the checkout (no QR)
   const OUT = slideIds.indexOf("merchants-out");
   await fetch(`${BASE}/api/control`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "goto", index: OUT }) });
   await sleep(1800);
   const outStep = await scene.getAttribute("data-step").catch(() => null);
-  const scanLabel = (await screen.locator('[data-testid="merchant-phone"]').innerText().catch(() => "")).includes("Scan QR");
-  await shot("merchant-outro", `${OUT + 1} · merchants outro (Scan QR)`);
+  const tapLabel = (await screen.locator('[data-testid="merchant-phone"]').innerText().catch(() => "")).includes("Open checkout");
+  await shot("merchant-outro", `${OUT + 1} · merchants outro (Open checkout)`);
   await screen.keyboard.press("ArrowRight");
   await sleep(900);
   const sawPhoneCursor = (await screen.locator('[data-testid="phone-cursor"]').count()) === 1;
-  await shot("demo-click", `${OUT + 2} · the cursor clicks Scan QR`);
+  await shot("demo-click", `${OUT + 2} · the cursor clicks Open checkout`);
   await sleep(3000);
   const camera = {
-    glass: (await screen.locator('[data-glass="yes"] [data-testid="pair-qr"]').count()) === 1,
+    qr: await screen.locator('[data-testid="pair-qr"]').count(),
+    view: await screen.locator('[data-testid="phone-mirror"]').getAttribute("data-view").catch(() => null),
     spot: await screen.locator('[data-testid="merchant-phone"]').getAttribute("data-spot"),
     cursor: await screen.locator('[data-testid="phone-cursor"]').count(),
     step: await scene.getAttribute("data-step").catch(() => "unmounted"),
     chrome: await screen.locator("text=Live demo").count(),
   };
-  await shot("demo-camera", `${OUT + 2} · the phone, centred, with the pairing QR`);
+  await shot("demo-checkout", `${OUT + 2} · the phone, straight on the checkout`);
   check(
-    "Outro: back out with \"Scan QR\" on the phone; the cursor clicks it, the phone zooms to the centre (nothing else) with the pairing QR",
-    outStep === "outro" && scanLabel && sawPhoneCursor && camera.glass && camera.spot === "center" && camera.cursor === 0 && camera.step === "qr" && camera.chrome === 0,
-    `outro=${outStep} label=${scanLabel} cursor=${sawPhoneCursor} glass=${camera.glass} spot=${camera.spot} cursorAfter=${camera.cursor} step=${camera.step} chrome=${camera.chrome}`,
+    "Outro: back out with \"Open checkout\" on the phone; the cursor clicks it and the phone goes straight to the checkout, narrated (no QR)",
+    outStep === "outro" && tapLabel && sawPhoneCursor && camera.qr === 0 && camera.view === "checkout" && camera.spot === "left" && camera.cursor === 0 && camera.step === "live" && camera.chrome === 1,
+    `outro=${outStep} label=${tapLabel} cursor=${sawPhoneCursor} qr=${camera.qr} view=${camera.view} spot=${camera.spot} cursorAfter=${camera.cursor} step=${camera.step} chrome=${camera.chrome}`,
   );
   // back to the last slide for the next check
   await screen.keyboard.press("End");
@@ -260,18 +261,20 @@ await screen.keyboard.press("ArrowLeft");
 await sleep(300);
 check("ArrowLeft goes back", (await slideIndex()) === slideCount - 2);
 
-// The scan QR is for show: on the demo, → skips it to the checkout; → again
-// opens the finale, which has no "awaiting" screen: it is always "now live".
+// No QR: the demo opens straight on the checkout; → opens the finale,
+// which has no "awaiting" screen: it is always "now live".
 await screen.keyboard.press("End");
-await sleep(1200);
-await screen.keyboard.press("ArrowRight");
 await sleep(1500);
-const skippedTo = { slide: await slideIndex(), view: await screen.locator('[data-testid="phone-mirror"]').getAttribute("data-view").catch(() => null) };
+const skippedTo = {
+  slide: await slideIndex(),
+  view: await screen.locator('[data-testid="phone-mirror"]').getAttribute("data-view").catch(() => null),
+  qr: await screen.locator('[data-testid="pair-qr"]').count(),
+};
 await screen.keyboard.press("ArrowRight");
 await sleep(2500);
 check(
-  "Demo: → skips the scan to the checkout; → again opens the finale straight on \"now live\" (no awaiting screen)",
-  skippedTo.slide === DEMO && skippedTo.view === "checkout" &&
+  "Demo: opens straight on the checkout (no QR); → opens the finale straight on \"now live\" (no awaiting screen)",
+  skippedTo.slide === DEMO && skippedTo.view === "checkout" && skippedTo.qr === 0 &&
     (await slideIndex()) === CER && (await phaseOf()) === "approved" && (await screen.locator('[data-testid="now-live"]').count()) === 1,
   `skip=${skippedTo.slide}/${skippedTo.view} slide=${await slideIndex()} phase=${await phaseOf()}`,
 );
@@ -373,7 +376,7 @@ const stillStandby = (await phaseOf()) === "standby";
 for (const d of ["1", "2", "3", "4"]) await phone.getByRole("button", { name: d, exact: true }).tap();
 await phone.locator('[data-testid="confirm-pin"]').tap();
 await sleep(900);
-check("Pay opens the PIN screen; nothing fires until Confirm", pinShown && stillStandby);
+check("Pay opens the PIN screen; nothing fires until its Pay", pinShown && stillStandby);
 const methodSeen = (await (await fetch(`${BASE}/api/config`)).json()).state.method;
 const jumped = await slideIndex();
 const p1 = await phaseOf();
@@ -431,15 +434,16 @@ await sleep(600);
 check("Phone hold-to-reset returns the screen to standby on the first slide", (await phaseOf()) === "standby" && (await slideIndex()) === 0, `slide=${await slideIndex()}`);
 await phoneCtx.close();
 
-// ── 3b: the live-phone slide — scan, pair, mirror, lock ───────────────
+// ── 3b: the live-phone slide — the phone pairs itself, mirror, lock ────
 const LIVE = slideIds.indexOf("live-phone");
 const cfgNow = async () => (await (await fetch(`${BASE}/api/config`)).json()).state;
 await screen.keyboard.press("r");
 await sleep(500);
 await screen.keyboard.press("End");
 await sleep(1800);
-const qrValue = await screen.locator('[data-testid="pair-qr"] [data-qr-value]').getAttribute("data-qr-value").catch(() => null);
-check("Live-phone slide sits right before the finale and shows a pairing QR", LIVE === CER - 1 && (await slideIndex()) === LIVE && /^http:\/\/[\d.]+:\d+\/remote\?pair=1$/.test(qrValue ?? ""), `qr=${qrValue}`);
+const liveQr = await screen.locator('[data-testid="pair-qr"]').count();
+const liveView = await screen.locator('[data-testid="phone-mirror"]').getAttribute("data-view").catch(() => null);
+check("Live-phone slide sits right before the finale and shows the checkout, no QR", LIVE === CER - 1 && (await slideIndex()) === LIVE && liveQr === 0 && liveView === "checkout", `qr=${liveQr} view=${liveView}`);
 const mkPhone = async () => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   const pg = await ctx.newPage();
@@ -447,10 +451,10 @@ const mkPhone = async () => {
   return { ctx, pg };
 };
 const presenter = await mkPhone();
-await presenter.pg.goto(`${BASE}/remote?pair=1`);
+await presenter.pg.goto(`${BASE}/remote`);
 await screen.waitForSelector('[data-testid="phone-mirror"]', { timeout: 6000 }).catch(() => {});
 await sleep(2200);
-check("Scanning pairs the phone and the screen animates a phone in", (await screen.locator('[data-testid="live-phone"]').getAttribute("data-paired")) === "yes");
+check("On the demo, the presenter's phone pairs itself (no scan) and the screen mirrors it", (await screen.locator('[data-testid="live-phone"]').getAttribute("data-paired")) === "yes" && (await presenter.pg.locator('[data-testid="remote-status"]').getAttribute("data-paired")) === "yes");
 await presenter.pg.getByRole("button", { name: "Banks" }).tap();
 await presenter.pg.getByRole("button", { name: "Dashen Bank" }).tap();
 await presenter.pg.locator('[data-testid="phone-number"]').fill("911 734 586");
@@ -462,30 +466,32 @@ check("The screen mirrors the phone's choices and narrates the step", mirrorMeth
   // look at what is rendered (not asset file names, whose hashes can contain any digits)
   const shown = (await screen.locator('[data-testid="stage"]').evaluate((el) => el.innerHTML + el.innerText)).replace(/\s/g, "");
   const served = JSON.stringify(await cfgNow());
-  check("The typed phone number never reaches the screen or server", !shown.includes("734586") && !shown.includes("911734") && !served.includes("734"));
+  check("The typed phone number shows on the big screen", shown.includes("911734586") && served.includes("911 734 586"));
 }
 const pairedProbs = await layoutProblems();
 check("Paired live-phone slide: no overflow", pairedProbs.length === 0, pairedProbs.join("; "));
 await shot(`slide-${String(LIVE + 1).padStart(2, "0")}-paired`, `${LIVE + 1} · live-phone (paired)`);
 const intruder = await mkPhone();
-await intruder.pg.goto(`${BASE}/remote?pair=1`);
+await intruder.pg.goto(`${BASE}/remote?pair=1`); // even the old pairing link
 await sleep(1500);
 const slideBefore = await slideIndex();
 await intruder.pg.locator('[data-testid="next"]').tap();
 await sleep(800);
 check(
-  "A second phone scanning the code cannot pair or drive the show",
+  "A second phone cannot pair or drive the show",
   (await cfgNow()).phone?.id !== undefined && (await slideIndex()) === slideBefore &&
     (await intruder.pg.locator('[data-testid="remote-status"]').getAttribute("data-paired")) === "no",
 );
 await intruder.ctx.close();
 await screen.keyboard.press("r");
 await sleep(800);
-// R also returns to the first slide: go back to the demo to see the scan code again
+// R also returns to the first slide; back on the demo, the open phone pairs itself again
 const freed = (await cfgNow()).phone === null;
 await screen.keyboard.press("End");
-await sleep(1500);
-check("R on the laptop frees the paired phone (QR comes back)", freed && (await screen.locator('[data-testid="pair-qr"]').count()) === 1);
+await sleep(2500);
+const repaired = (await cfgNow()).phone?.id;
+const presenterId = await presenter.pg.evaluate(() => localStorage.getItem("mereb:phoneId"));
+check("R on the laptop frees the paired phone; back on the demo the phone pairs itself again", freed && !!repaired && repaired === presenterId, `freed=${freed} repaired=${repaired} presenter=${presenterId}`);
 await presenter.ctx.close();
 
 // ── 4: console ─────────────────────────────────────────────────────────

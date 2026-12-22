@@ -107,7 +107,7 @@ export const pinCopy = {
   title: "Confirm payment",
   prompt: "Enter your PIN",
   hint: "Enter your 4-digit PIN to authorise this payment.",
-  confirm: "Confirm",
+  confirm: "Pay",
   payingTo: "Paying",
 };
 

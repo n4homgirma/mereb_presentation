@@ -2,20 +2,24 @@ import { payment } from "@/content/product";
 import type { LocalPhase, PhoneMirror } from "@/lib/show/types";
 import type { Local } from "./context";
 
+/** on the way into the live demo, how long the cursor takes to tap Open checkout before the phone moves */
+export const OPEN_CHECKOUT_MS = 1500;
+
 export const PHONE_DIGITS = 9; // an Ethiopian mobile number after +251
+/** what the stand-in phone shows as typed once it has paid */
+const STAND_IN_NUMBER = "911 234 567";
 
 const isPaid = (p: LocalPhase) => p === "processing" || p === "approved";
 
 /**
- * The phone the live demo shows: the paired phone, or (paid from the
- * keyboard with nothing paired) a stand-in that just paid. Null = nothing
- * paired yet, so the demo shows the pairing QR.
+ * The phone the live demo shows: the paired phone, or a stand-in, so the
+ * demo always opens straight on the checkout (no pairing QR). Paid from the
+ * keyboard with nothing paired, the stand-in shows processing, then success.
  */
-export function demoPhone(real: PhoneMirror | null, local: Local): PhoneMirror | null {
+export function demoPhone(real: PhoneMirror | null, local: Local): PhoneMirror {
   if (real) return real;
   if (!isPaid(local.phase)) {
-    if (!local.scanned) return null;
-    // "next" skipped the QR: a stand-in phone on a fresh checkout
+    // nothing paired yet: a stand-in phone on a fresh checkout
     return {
       id: "stand-in",
       pairedAt: 0,
@@ -25,6 +29,7 @@ export function demoPhone(real: PhoneMirror | null, local: Local): PhoneMirror |
       method: payment.defaultMethod,
       picked: false,
       digits: 0,
+      number: "",
       pin: 0,
       scroll: 0,
     };
@@ -38,6 +43,7 @@ export function demoPhone(real: PhoneMirror | null, local: Local): PhoneMirror |
     method: local.method ?? payment.defaultMethod,
     picked: true,
     digits: PHONE_DIGITS,
+    number: STAND_IN_NUMBER,
     pin: 0,
     scroll: 0,
   };
@@ -48,7 +54,7 @@ export function activeStep(phone: PhoneMirror | null, local: Local) {
   if (!phone) return 0;
   const processing = local.phase === "processing" || phone.view === "processing";
   // while processing, "Tap Pay" stays live (spinning); approved ticks it off
-  // the PIN screen is still "Tap Pay": the payment fires on Confirm
+  // the PIN screen is still "Tap Pay": the payment fires on its Pay button
   if (!isPaid(local.phase) && phone.view === "pin") return 4;
   if (isPaid(local.phase) || phone.view !== "checkout") return processing ? 4 : 5;
   if (!(phone.picked || phone.digits > 0)) return 2;

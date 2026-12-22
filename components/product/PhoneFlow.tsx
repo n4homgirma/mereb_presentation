@@ -20,7 +20,7 @@ export interface PhoneFlowProps {
   view: PhoneView;
   tab: PhoneTab;
   method: string;
-  /** typed digits on the phone; the mirror receives only a count and shows dots */
+  /** the phone number as typed; the mirror shows the same */
   phone: string;
   /** how many PIN digits are typed: only the count, so the mirror draws the same dots */
   pin: number;
@@ -35,7 +35,7 @@ export interface PhoneFlowProps {
   onPay?: () => void;
   /** a keypad press on the PIN screen: "0"–"9" or "del" */
   onPinKey?: (k: string) => void;
-  /** Confirm on the PIN screen: the payment fires */
+  /** Pay on the PIN screen: the payment fires */
   onConfirm?: () => void;
   onView?: (v: PhoneView) => void;
   /** the receipt's Done button: moves the show on to the finale */
@@ -286,7 +286,7 @@ function Checkout({ method, onMethod, onPay, disabled, tab, onTab, phone, onPhon
           tabIndex={mirror ? -1 : undefined}
           value={phone}
           onChange={(e) => onPhone?.(e.target.value.replace(/[^\d ]/g, "").slice(0, 14))}
-          className={`w-full bg-transparent px-3 py-3.5 text-[15px] outline-none placeholder:text-ui-muted ${mirror ? "tracking-[0.2em]" : ""}`}
+          className={`w-full bg-transparent px-3 py-3.5 text-[15px] outline-none placeholder:text-ui-muted`}
           data-testid={mirror ? undefined : "phone-number"}
         />
       </div>

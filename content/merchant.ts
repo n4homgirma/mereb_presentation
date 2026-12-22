@@ -19,7 +19,7 @@ export const merchantIntro = {
 /** Back out to the MacBook and iPhone, right before the live demo.
  *  Its headline is `firstTransaction` in content/deck.ts. */
 export const merchantOutro = {
-  scan: livePhone.scanButton, // the same button the live demo's phone shows
+  checkout: livePhone.checkoutButton, // the phone's button, tapped to open the checkout on the live demo
 };
 
 export interface Feature {

@@ -11,7 +11,7 @@
 /* ── The demo payment (payment successful card, receipt) ───────────────── */
 
 /** Who makes the first payment, as it should read on the receipt. */
-export const CUSTOMER_NAME = "TODO: customer name";
+export const CUSTOMER_NAME = "Abebe Kebede";
 
 /** Their phone number as the receipt shows it, masked, e.g. 25191****123. */
-export const CUSTOMER_PHONE = "TODO: masked customer phone";
+export const CUSTOMER_PHONE = "25191****567";

@@ -10,16 +10,18 @@ import { SlidePreview } from "@/components/remote/SlidePreview";
 import { useServerLink } from "@/lib/show/useServerLink";
 
 /**
- * The phone. Top: the real Mereb Pay checkout — the CEO picks a method and
- * presses Pay, then confirms with a PIN. After paying it shows what a real customer sees. Bottom: a
- * slim dark presenter strip (slides, arm, reset), kept apart from the checkout.
+ * The phone. Top: what is on the big screen now, or, on the live demo, the
+ * real Mereb Pay checkout — the CEO picks a method and presses Pay, then
+ * confirms with a PIN. After paying it shows what a real customer sees.
+ * Bottom: a slim dark presenter strip (slides, skip, reset).
  *
- * Scanning the QR on the "live phone" slide opens /remote?pair=1, which
- * pairs this phone: the big screen then mirrors it, and no other phone may
+ * On the live demo this phone pairs itself (no QR to scan; /remote?pair=1
+ * still pairs too): the big screen then mirrors it, and no other phone may
  * drive the show until the laptop presses R.
  *
  * Ceremonial simulation: Pay only tells the big screen to run the finale.
- * The phone number never leaves the phone; only how many digits were typed.
+ * The phone number is mirrored on the big screen; the PIN never leaves the
+ * phone (only how many of its digits were typed).
  */
 
 type Conn = "checking" | "online" | "offline";
@@ -227,13 +229,21 @@ export default function RemotePage() {
     void pair();
   }, [show, pair]);
 
+  // No QR to scan: on the live demo, this phone pairs itself (if no other
+  // phone has), so the big screen mirrors it.
+  const demoNow = !!show && show.slide === show.demoIndex;
+  const nobodyPaired = !!show && !show.phone;
+  useEffect(() => {
+    if (demoNow && nobodyPaired && conn === "online") void pair();
+  }, [demoNow, nobodyPaired, conn, pair]);
+
   // ── mirror: tell the big screen what this phone shows ─────────────────
   const digits = phoneNo.replace(/\D/g, "").length;
   useEffect(() => {
     if (!paired) return;
-    const t = setTimeout(() => void send("mirror", { mirror: { view, tab, method, picked, digits, pin: pin.length, scroll } }), 60);
+    const t = setTimeout(() => void send("mirror", { mirror: { view, tab, method, picked, digits, number: phoneNo, pin: pin.length, scroll } }), 60);
     return () => clearTimeout(t);
-  }, [paired, view, tab, method, picked, digits, pin.length, scroll, send]);
+  }, [paired, view, tab, method, picked, digits, phoneNo, pin.length, scroll, send]);
 
   useEffect(() => {
     let raf = 0;
@@ -248,7 +258,7 @@ export default function RemotePage() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Pay opens the PIN screen; Confirm there fires the payment.
+  // Pay opens the PIN screen; Pay there fires the payment.
   const openPin = () => {
     navigator.vibrate?.(12);
     setPin("");
@@ -325,8 +335,7 @@ export default function RemotePage() {
 
   // The checkout is the customer's phone: it shows on the live demo, and while
   // a payment is under way. Every other slide shows what is on the big screen.
-  const onDemo = !!show && show.slide === show.demoIndex;
-  const showCheckout = onDemo || view === "pin" || view === "processing";
+  const showCheckout = demoNow || view === "pin" || view === "processing";
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [showCheckout]);

@@ -128,18 +128,11 @@ export const firstTransaction = {
   line2: "That changes in a moment.",
 };
 
-/** Slide before the finale: the presenter's phone scans in, and the screen mirrors it. */
+/** Slide before the finale: the checkout opens on the phone, and the screen mirrors it. */
 export const livePhone = {
   eyebrow: "Live demo",
-  waiting: {
-    headline: "Scan to start the demo",
-    body: "Scan this code with the phone that will make the first payment.",
-    scanHint: "Point the phone camera here",
-    noNetwork: "No network found. Connect the laptop to Wi-Fi or a hotspot, then restart the show.",
-  },
-  /** the iPhone's button on the merchant outro, tapped to open the camera */
-  scanButton: "Scan QR",
-  cameraLabel: "Scan QR code",
+  /** the iPhone's button on the merchant outro, tapped to open the checkout */
+  checkoutButton: "Open checkout",
   /** right-hand narration once the phone is on screen, keyed by the live step */
   now: {
     scan: {
@@ -152,7 +145,7 @@ export const livePhone = {
     },
     number: {
       title: "Entering the phone number",
-      body: "The payment request will be sent to this number. The digits stay on the phone; only dots reach this screen.",
+      body: "The payment request will be sent to this number, shown here as it is typed.",
     },
     pay: {
       title: "Ready to pay",
@@ -176,7 +169,7 @@ export const livePhone = {
     },
   },
   steps: {
-    scan: { title: "Scan the code", waiting: "Waiting for the phone…", done: "Mereb Pay checkout is open on the phone" },
+    open: { title: "Open the checkout", done: "Mereb Pay checkout is open on the phone" },
     order: { title: "Check the order" },
     method: { title: "Choose how to pay", waiting: "A wallet or a bank" },
     number: { title: "Enter the phone number", prefix: "+251" },

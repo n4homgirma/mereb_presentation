@@ -9,8 +9,8 @@ export type PhoneTab = "wallets" | "banks";
 
 /**
  * The paired phone: the one that scanned the QR on the "live phone" slide.
- * The big screen mirrors this. Only the digit COUNT of the phone number is
- * shared, never the digits.
+ * The big screen mirrors this, phone number included. Only the PIN stays on
+ * the phone: the screen gets how many PIN digits are typed, never the digits.
  */
 export interface PhoneMirror {
   id: string;
@@ -23,6 +23,8 @@ export interface PhoneMirror {
   /** has the presenter tapped a method yet */
   picked: boolean;
   digits: number;
+  /** the phone number as typed (digits and spaces), shown on the big screen */
+  number: string;
   /** how many PIN digits are typed (never the digits) */
   pin: number;
   /** 0..1, how far down the phone has scrolled */
@@ -83,7 +85,7 @@ export interface ControlBody {
   /** stable per-phone id (localStorage) — pairing and the control lock use it */
   phoneId?: string;
   /** with mirror: what the paired phone is showing */
-  mirror?: Partial<Pick<PhoneMirror, "view" | "tab" | "method" | "picked" | "digits" | "pin" | "scroll">>;
+  mirror?: Partial<Pick<PhoneMirror, "view" | "tab" | "method" | "picked" | "digits" | "number" | "pin" | "scroll">>;
 }
 
 export interface Broadcast {

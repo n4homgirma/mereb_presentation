@@ -128,6 +128,7 @@ export function applyControl(body: ControlBody): boolean {
         method: "telebirr",
         picked: false,
         digits: 0,
+        number: "",
         pin: 0,
         scroll: 0,
       };
@@ -144,6 +145,7 @@ export function applyControl(body: ControlBody): boolean {
       if (method) p.method = method;
       if (typeof m.picked === "boolean") p.picked = m.picked;
       p.digits = Math.round(num(m.digits, 0, 15) ?? p.digits);
+      if (typeof m.number === "string") p.number = m.number.replace(/[^\d ]/g, "").slice(0, 14);
       p.pin = Math.round(num(m.pin, 0, 8) ?? p.pin ?? 0);
       p.scroll = num(m.scroll, 0, 1) ?? p.scroll;
       s.phone = p;

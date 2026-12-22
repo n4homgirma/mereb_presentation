@@ -20,7 +20,10 @@ export function Deck() {
   const def = SLIDES[local.slide] ?? SLIDES[0];
   const { Component } = def;
   // The live demo waiting for its phone: just the phone and its QR, nothing else.
-  const chrome = def.id === "live-phone" && !demoPhone(phone, local) ? false : def.chrome;
+  // The PIN moment on the live demo: the phone is zoomed in to the top edge, so the corner logo and progress step aside.
+  const live = def.id === "live-phone" ? demoPhone(phone, local) : null;
+  const pinMoment = live?.view === "pin" && local.phase !== "processing" && local.phase !== "approved";
+  const chrome = (def.id === "live-phone" && !live) || pinMoment ? false : def.chrome;
 
   return (
     <LayoutGroup>

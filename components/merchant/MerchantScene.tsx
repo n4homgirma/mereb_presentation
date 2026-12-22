@@ -5,15 +5,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SLIDES } from "@/components/slides";
 import { useShow } from "@/components/show/context";
 import { Dashboard } from "@/components/product/Dashboard";
-import { IPhone } from "@/components/product/IPhone";
 import { MacBook } from "@/components/product/MacBook";
 import { PrimaryButton } from "@/components/product/Bits";
 import { Logo } from "@/components/ui/Logo";
 import { PhoneMirror } from "@/components/product/PhoneMirror";
-import { QrCode } from "@/components/product/QrCode";
-import { activeStep, demoPhone } from "@/components/show/demoPhone";
+import { activeStep, demoPhone, OPEN_CHECKOUT_MS } from "@/components/show/demoPhone";
 import { merchantFeatures, merchantIntro, merchantOutro } from "@/content/merchant";
-import { livePhone } from "@/content/deck";
 import type { PhoneMirror as PhoneMirrorState } from "@/lib/show/types";
 
 /**
@@ -26,16 +23,14 @@ import type { PhoneMirror as PhoneMirrorState } from "@/lib/show/types";
  *     loads, the camera zooms right in on the sidenav
  *   → each feature: the spotlight moves to that sidenav item, the camera pans
  *   outro   — back out to the MacBook (dashboard) and the iPhone, whose
- *             button now reads "Scan QR"; the cursor rests on the MacBook
- *   → live demo: the cursor glides to Scan QR and clicks (scan), then the
- *     MacBook fades and the iPhone zooms to the centre of the screen with
- *     nothing else around it; its screen is the camera, with the pairing QR (qr)
- *   → paired: the same iPhone moves to the left and mirrors the real phone,
- *     while the demo slide narrates on the right
+ *             button now reads "Open checkout"; the cursor rests on the MacBook
+ *   → live demo: the cursor glides to that button and clicks (tap), then the
+ *     MacBook fades and the iPhone moves to the left, straight on the
+ *     checkout (live): no pairing QR. It mirrors the presenter's phone once
+ *     that phone is on the demo, while the demo slide narrates on the right
  */
 type Target = "intro" | "zoomed" | "outro" | "live";
-type Step = "intro" | "cursor" | "clicked" | "zoomed" | "outro" | "scan" | "qr";
-const SCAN_MS = 1500;
+type Step = "intro" | "cursor" | "clicked" | "zoomed" | "outro" | "tap" | "live";
 
 const ZOOM = 3;
 const STAGE_H = 67.5;
@@ -50,31 +45,31 @@ const SHADE_LEFT = 31;
  * The iPhone is laid out once, big on the left (left 9, top 9, 36 wide,
  * transform origin top-left), and moved with x / y / scale:
  */
+/** the PIN moment: the phone grows and rises (stage rem, scale) */
+const PIN_ZOOM = { y: -8, scale: 1.35 };
 const SIDE_Y = 15.5; // fallback; measured so the phone's bottom lines up with the MacBook's
 const SPOT = {
   side: { x: "78rem", y: `${SIDE_Y}rem`, scale: 0.5 }, // beside the MacBook: left 87, 18 wide
-  center: { x: "37.5rem", y: "-3rem", scale: 0.75 }, // centre of the stage: 27 wide
   left: { x: "0rem", y: "0rem", scale: 1 }, // the live mirror
+  pin: { x: "-1rem", y: `${PIN_ZOOM.y}rem`, scale: PIN_ZOOM.scale }, // the PIN: blown up, the keypad fills the screen
 };
-/** stage rem: where the cursor rests on the MacBook, and the Scan QR button beside it */
+/** stage rem: where the cursor rests on the MacBook */
 const CURSOR_REST = { x: 52, y: 47 };
-/** the Scan QR button, with the phone at SIDE_Y (moves with it) */
-const SCAN_BUTTON = { x: 96, y: 56.6 };
+/** the phone's Open checkout button, with the phone at SIDE_Y (moves with it) */
+const TAP_BUTTON = { x: 96, y: 56.6 };
 
 export function MerchantScene() {
-  const { local, phone: real, phoneUrls, prefs } = useShow();
+  const { local, phone: real } = useShow();
   const def = SLIDES[local.slide];
   const feature = def?.feature;
   const target: Target =
     typeof feature === "number" ? "zoomed" : def?.id === "merchants-out" ? "outro" : def?.id === "live-phone" ? "live" : "intro";
   const nav = typeof feature === "number" ? merchantFeatures[feature]?.nav : undefined;
-  const mirror = target === "live" ? demoPhone(real, local) : null;
-  const pairUrl = phoneUrls[0] ? `${phoneUrls[0]}?pair=1` : null;
+  // what the phone's checkout shows (the paired phone, or a stand-in)
+  const phoneState = demoPhone(real, local);
 
-  const [step, setStep] = useState<Step>(target === "live" ? "qr" : target);
+  const [step, setStep] = useState<Step>(target);
   const prev = useRef(target);
-  const hasMirror = useRef(!!mirror);
-  hasMirror.current = !!mirror;
   const timers = useRef<number[]>([]);
   const clear = () => {
     timers.current.forEach(clearTimeout);
@@ -92,13 +87,13 @@ export function MerchantScene() {
       return;
     }
     if (target === "live") {
-      // From the outro (and nothing paired yet): the cursor clicks Scan QR first.
-      if (from !== "outro" || hasMirror.current) {
-        setStep("qr");
+      // From the outro the cursor taps Open checkout first; otherwise straight to the checkout.
+      if (from !== "outro") {
+        setStep("live");
         return;
       }
-      setStep("scan");
-      timers.current.push(window.setTimeout(() => setStep("qr"), SCAN_MS));
+      setStep("tap");
+      timers.current.push(window.setTimeout(() => setStep("live"), OPEN_CHECKOUT_MS));
       return;
     }
     if (from !== "intro") {
@@ -115,14 +110,15 @@ export function MerchantScene() {
 
   const loggedIn = step !== "intro" && step !== "cursor";
   const zoomed = step === "zoomed";
-  const macGone = step === "qr";
+  const macGone = step === "live";
   const phoneShown = step !== "clicked" && step !== "zoomed";
   // beside the MacBook, the phone's bottom sits on the MacBook's bottom (measured below)
   const [sideY, setSideY] = useState(SIDE_Y);
   const side = sideY === SIDE_Y ? SPOT.side : { ...SPOT.side, y: `${sideY}rem` };
-  const spot = mirror ? SPOT.left : step === "qr" ? SPOT.center : side;
-  const scanY = SCAN_BUTTON.y + (sideY - SIDE_Y);
-  const screenKind = mirror ? "mirror" : step === "qr" ? "camera" : "app";
+  // the PIN screen is the moment: zoom in on it until the payment fires
+  const pinZoom = step === "live" && phoneState.view === "pin" && local.phase !== "processing" && local.phase !== "approved";
+  const spot = pinZoom ? SPOT.pin : step === "live" ? SPOT.left : side;
+  const tapY = TAP_BUTTON.y + (sideY - SIDE_Y);
 
   // ── camera: measured from where things actually are ────────────────
   const root = useRef<HTMLDivElement>(null);
@@ -236,7 +232,7 @@ export function MerchantScene() {
         </AnimatePresence>
       </motion.div>
 
-      {/* the iPhone: beside the MacBook → centre (pairing QR) → left (live mirror) */}
+      {/* the iPhone: beside the MacBook → left, on the checkout (live mirror) */}
       <AnimatePresence>
         {phoneShown && (
           <motion.div
@@ -254,63 +250,48 @@ export function MerchantScene() {
               animate={spot}
               transition={{ type: "spring", stiffness: 48, damping: 16, mass: 1.1 }}
               data-testid="merchant-phone"
-              data-spot={spot === SPOT.left ? "left" : spot === SPOT.center ? "center" : "side"}
+              data-spot={pinZoom ? "pin" : spot === SPOT.left ? "left" : "side"}
+              data-zoom-root
             >
-              {/* the screens are stacked so they cross-fade in place */}
-              <div className="grid">
-                <AnimatePresence initial={false}>
-                  <motion.div
-                    key={screenKind}
-                    className="[grid-area:1/1]"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.5 }}
-                  >
-                    {screenKind === "mirror" && mirror ? (
-                      <PhoneMirror
-                        phone={mirror}
-                        paidAt={local.paidAt}
-                        paidMethod={local.method}
-                        focus={mirrorFocus(mirror, activeStep(mirror, local))}
-                      />
-                    ) : screenKind === "camera" ? (
-                      <IPhone glass>
-                        <CameraView url={pairUrl} hideUrl={prefs.hideUrl} />
-                      </IPhone>
-                    ) : (
-                      <IPhone>
-                        <MobileLogin
-                          label={step === "outro" || step === "scan" ? merchantOutro.scan : merchantIntro.login}
-                          pressed={step === "scan"}
-                        />
-                      </IPhone>
-                    )}
-                  </motion.div>
-                </AnimatePresence>
-              </div>
+              {/* one phone throughout: the checkout is laid out underneath from the
+                  start, and the merchant app fades off it when the demo opens */}
+              <PhoneMirror
+                phone={phoneState}
+                paidAt={local.paidAt}
+                paidMethod={local.method}
+                focus={step === "live" ? mirrorFocus(phoneState, activeStep(phoneState, local)) : 0}
+                zoom={pinZoom ? PIN_ZOOM : undefined}
+                cover={
+                  step === "live" ? null : (
+                    <MobileLogin
+                      label={step === "outro" || step === "tap" ? merchantOutro.checkout : merchantIntro.login}
+                      pressed={step === "tap"}
+                    />
+                  )
+                }
+              />
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* the cursor, out of the MacBook: rests on it, then glides to Scan QR and clicks */}
+      {/* the cursor, out of the MacBook: rests on it, then glides to Open checkout and clicks */}
       <AnimatePresence>
-        {(step === "outro" || step === "scan") && (
+        {(step === "outro" || step === "tap") && (
           <motion.div
             key="phone-cursor"
             className="pointer-events-none absolute z-30"
             style={{ left: 0, top: 0 }}
             initial={{ x: `${CURSOR_REST.x}rem`, y: `${CURSOR_REST.y}rem`, opacity: 0 }}
             animate={
-              step === "scan"
-                ? { x: `${SCAN_BUTTON.x - 0.3}rem`, y: `${scanY - 0.2}rem`, opacity: 1, transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] } }
+              step === "tap"
+                ? { x: `${TAP_BUTTON.x - 0.3}rem`, y: `${tapY - 0.2}rem`, opacity: 1, transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] } }
                 : { x: `${CURSOR_REST.x}rem`, y: `${CURSOR_REST.y}rem`, opacity: 1, transition: { duration: 0.4, delay: 1.2 } }
             }
             exit={{ opacity: 0, transition: { duration: 0.25 } }}
             data-testid="phone-cursor"
           >
-            <Cursor click={step === "scan"} clickDelay={1} />
+            <Cursor click={step === "tap"} clickDelay={1} />
           </motion.div>
         )}
       </AnimatePresence>
@@ -353,9 +334,7 @@ function MobileLogin({ label, pressed }: { label: string; pressed: boolean }) {
         animate={{ scale: pressed ? [1, 1, 0.94, 1] : 1 }}
         transition={{ duration: 1.3, times: [0, 0.77, 0.85, 1] }}
       >
-        <PrimaryButton tabIndex={-1} icon={label === merchantOutro.scan ? "qr" : undefined}>
-          {label}
-        </PrimaryButton>
+        <PrimaryButton tabIndex={-1}>{label}</PrimaryButton>
       </motion.div>
     </div>
   );
@@ -381,31 +360,6 @@ function Cursor({ click, clickDelay }: { click: boolean; clickDelay: number }) {
         <path d="M3 2 L3 19.5 L8 15 L11.2 22 L14.4 20.6 L11.3 13.8 L18 13.6 Z" className="fill-white stroke-ui-ink" strokeWidth="1.4" strokeLinejoin="round" />
       </motion.svg>
     </>
-  );
-}
-
-/** What the phone's camera sees: the pairing code, on a see-through screen. */
-function CameraView({ url, hideUrl }: { url: string | null; hideUrl: boolean }) {
-  return (
-    <div className="relative flex h-full flex-col items-center justify-center pb-[40px] text-white">
-      <span className="rounded-full bg-black/45 px-4 py-1.5 text-[14px] font-semibold tracking-wide">{livePhone.cameraLabel}</span>
-      <div className="relative mt-[36px]">
-        {/* viewfinder corners */}
-        {(["top-0 left-0 border-t-4 border-l-4 rounded-tl-[22px]", "top-0 right-0 border-t-4 border-r-4 rounded-tr-[22px]", "bottom-0 left-0 border-b-4 border-l-4 rounded-bl-[22px]", "bottom-0 right-0 border-b-4 border-r-4 rounded-br-[22px]"] as const).map((c) => (
-          <span key={c} className={`absolute size-[46px] border-aqua ${c}`} />
-        ))}
-        <div className="p-[20px]">
-          {url ? (
-            <div className="w-[270px] rounded-[18px] bg-white p-[14px] shadow-[0_10px_40px_rgba(0,0,0,0.45)]" data-testid="pair-qr">
-              <QrCode value={url} />
-            </div>
-          ) : (
-            <p className="w-[270px] rounded-[18px] bg-black/50 p-5 text-center text-[15px] leading-snug">{livePhone.waiting.noNetwork}</p>
-          )}
-        </div>
-      </div>
-      {url && !hideUrl && <p className="tabular mt-[18px] rounded-full bg-black/40 px-3 py-1 text-[12px] text-white/85">{url.replace(/^https?:\/\//, "")}</p>}
-    </div>
   );
 }
 

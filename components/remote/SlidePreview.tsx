@@ -39,7 +39,6 @@ export function SlidePreview({ show }: { show: ShowState }) {
       waveKey: 0,
       dir: 1,
       from: show.slide,
-      scanned: false,
     };
     return { local, prefs: { hideUrl: true }, link: "live", mode: "deck", phoneUrls: [], phone: show.phone };
   }, [show.slide, show.phase, show.paidAt, show.method, show.phone]);

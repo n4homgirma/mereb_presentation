@@ -6,13 +6,12 @@ The laptop keyboard runs the whole show by itself, with no phone, Wi-Fi or serve
 
 | Key | Does |
 |---|---|
-| **→**, **↓** or **Page Down** (clicker) | Next slide. On the live demo's scan code: skips the scan and shows the checkout on the on-screen iPhone. |
+| **→**, **↓** or **Page Down** (clicker) | Next slide |
 | **←**, **↑** or **Page Up** (clicker) | Previous slide |
 | **Space** | Next slide. **On the live demo (slide 37) it makes the payment**; pressed again after paying, it opens the finale. |
 | **End** | Jump to the live demo (slide 37) |
 | **Home** | Back to the first slide |
-| **R** | Reset: back to the **first slide**, the payment to standby, **and unpair the phone** (the scan code comes back) |
-| **H** | Hide or show the phone address under the scan code on the live demo |
+| **R** | Reset: back to the **first slide**, the payment to standby, **and unpair the phone** (the next phone on the demo pairs itself) |
 | **F** | Fullscreen on or off |
 
 **The demo from the keyboard alone:** press **End**, then **Space** (pays: confetti, and a phone on screen shows *Payment successful*), then **Space** again for the finale, *Mereb Pay is now live*.
@@ -42,8 +41,8 @@ The laptop keyboard runs the whole show by itself, with no phone, Wi-Fi or serve
 **Merchants and the demo**
 23: **How merchants use Mereb Pay**: a MacBook on the login screen with an iPhone beside it
 24–35: **One slide per dashboard feature.** Moving from 23 to 24, a cursor clicks **Login**, the dashboard loads and the camera zooms right in on the sidebar. Each → moves the highlight to the next sidebar item (Dashboard, Notifications, Wallet, Daily Limit, Customers, Transactions, Reports & Analytics, Support Ticket, Payment Methods, Refund Management, Chargebacks, Settlement) with its description on the right
-36: **First transaction**: the camera pulls back out to the MacBook (now on the dashboard) and the iPhone, whose button now reads **Scan QR**. "Mereb Pay has never processed a payment. That changes in a moment."
-37: **Live demo**: moving from 36 to 37, the cursor glides from the MacBook to **Scan QR** on the iPhone and clicks it. The MacBook fades away and the iPhone zooms to the centre of the screen, with nothing else around it (no logo, no progress bar): its screen is the camera, with the pairing QR code in the viewfinder. (Jumping here with **End** skips the click and goes straight to the centred phone.) Scan that code with the presenter's phone: the same iPhone moves to the left and mirrors it live, and the right side explains each step. **The payment happens here**: confetti on approval, then *Payment successful* and the receipt, all on this slide
+36: **First transaction**: the camera pulls back out to the MacBook (now on the dashboard) and the iPhone, whose button now reads **Open checkout**. "Mereb Pay has never processed a payment. That changes in a moment."
+37: **Live demo**: moving from 36 to 37, the cursor glides from the MacBook to **Open checkout** on the iPhone and clicks it. The MacBook fades away and the iPhone moves to the left, **straight on the Mereb Pay checkout** (there is no QR code to scan). (Jumping here with **End** skips the click.) The presenter's phone switches to the same checkout and the on-screen iPhone mirrors it live, while the right side explains each step. **The payment happens here**: confetti on approval, then *Payment successful* and the receipt, all on this slide
 38: **Finale**: *Mereb Pay is now live*, with the first transaction card rising from the bottom (opened by **Done** on the phone's receipt, or **Space**)
 
 **After the finale**
@@ -65,7 +64,7 @@ If 7788 is already taken, the box tells you which port it used instead (for exam
 
 ## The phone
 
-1. Put the phone on the **same Wi-Fi or hotspot** as the laptop. **Best: the laptop's own private hotspot**, so audience phones can't reach the show even if they scan the code on screen.
+1. Put the phone on the **same Wi-Fi or hotspot** as the laptop. **Best: the laptop's own private hotspot**, so audience phones can't reach the show.
 2. In the phone's browser, type the address from the box, for example **`http://192.168.1.58:7788/remote`**. It is also shown on the finale screen.
 3. The dot in the bottom strip should say **LIVE**.
 4. Set the phone's **Auto-Lock to Never** for the show (Settings → Display).
@@ -78,9 +77,9 @@ If 7788 is already taken, the box tells you which port it used instead (for exam
 - The dark strip at the bottom is for the presenter: the phone's status (Paired / Live / Offline), plus the slide number and title while the checkout is showing. **← / →** change slides. Blue **Skip** jumps to the start of the next section (title and agenda → About Mereb Pay → the status report → the merchant section → past the 12 feature slides to the zoom-out → the demo → the finale → the asks). Red **Reset**: hold it about a second (it fills as you hold) to return everything to standby, the screen and the phone to the first slide, and the checkout to a fresh start.
 - The phone number box is for show only. Nothing typed there is sent anywhere.
 
-### Scanning in on slide 37
+### The phone on slide 37
 
-Slide 37 shows a QR code inside the on-screen iPhone's camera. Scan it with the presenter's phone camera. It opens the same checkout and **pairs** that phone: the code gives way to a large iPhone that mirrors it live (method, phone-number dots, scrolling; it scrolls down by itself to show the number and Pay), and the right side explains what's happening while the steps tick off. The number appears only as **+251 ●●● ●●● ●●●**; the digits never leave the phone. From then on **only that phone** can drive the show; any other phone that scans gets "Another phone is already paired". The laptop keyboard always works, and **R** frees the pairing. If the phone was already open on the checkout, scanning still works: it pairs the same phone.
+There is no QR code to scan. When the show reaches slide 37, the presenter's phone (already open on the remote) switches to the checkout and **pairs itself**: the large iPhone on screen mirrors it live (method, phone-number dots, scrolling; it scrolls down by itself to show the number and Pay), and the right side explains what's happening while the steps tick off. The number appears only as **+251 ●●● ●●● ●●●**; the digits never leave the phone. From then on **only that phone** can drive the show; any other phone gets "Another phone is already paired". The laptop keyboard always works, and **R** frees the pairing. With no phone open, the on-screen iPhone still shows the checkout, and **Space** pays from the laptop.
 
 **The finale always opens on *Mereb Pay is now live*,** with the first transaction card, however you get there (→, Space, or the phone's →, Skip or Done), with or without a demo payment. There is no *Awaiting first transaction* screen in the deck. (The standalone `/ceremony` page still waits for a payment.)
 
@@ -97,8 +96,7 @@ Slide 37 shows a QR code inside the on-screen iPhone's camera. Scan it with the 
 | Problem | Do this |
 |---|---|
 | Phone says **Offline** | Use the laptop keyboard. Nothing else is needed. |
-| Phone says *Another phone is already paired* | Someone else scanned first. Press **R** on the laptop, then **End** to get back to the scan code, and scan again with the presenter's phone. |
-| The scan-code slide says *No network found* | The laptop isn't on Wi-Fi or a hotspot. Connect it and restart the show. |
+| Phone says *Another phone is already paired* | Another phone reached the demo first. Close the remote on that phone, press **R** on the laptop, then **End**: the presenter's phone pairs itself. |
 | Phone can't open the address | Check it's on the same Wi-Fi as the laptop. Try the other address if the box lists more than one. Check the firewall prompt was answered with Allow. |
 | Bottom-right corner of the screen says *Phone offline · keyboard works* | The server stopped or the network dropped. Keep going with the keyboard. When the server comes back, the screen reconnects by itself and the phone follows the laptop. |
 | The black window was closed by mistake | The open slide keeps working from the keyboard. To bring the phone back, double-click the start script again. **Don't reload the page while the server is stopped.** |
