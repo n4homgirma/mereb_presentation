@@ -70,10 +70,12 @@ If 7788 is already taken, the box tells you which port it used instead (for exam
 3. The dot in the bottom strip should say **LIVE**.
 4. Set the phone's **Auto-Lock to Never** for the show (Settings → Display).
 
-The phone shows the **Mereb Pay checkout** (ETB 100.00 to Mereb Pay):
-- Pick **Telebirr** (or a bank under *Banks*), enter a number, then tap **Pay**. Pay works **from any slide**: it jumps the screen to the live demo and pays there. Pay can't fire twice.
+**On every slide except the live demo, the phone shows what's on screen now:** a live thumbnail of the current slide, its section, its number (e.g. *15 of 40*) and title, and an *Up next* card for the following slide (it warns when the next slide is the demo).
+
+**On the live demo (slide 37), the phone switches to the Mereb Pay checkout** (ETB 100.00 to Mereb Pay):
+- Pick **Telebirr** (or a bank under *Banks*), enter a number, then tap **Pay**. Pay can't fire twice. (To pay from the laptop instead, press **End**, then **Space**.)
 - After paying, the phone shows *Payment successful*. Tap **View & download receipt**, then **Done** at the bottom of the receipt: the screen moves to the finale.
-- The dark strip at the bottom is for the presenter: the current slide number and title, with the phone's status (Paired / Live / Offline) beside them. **← / →** change slides. Blue **Skip** jumps to the start of the next section (title and agenda → About Mereb Pay → the status report → the merchant section → past the 12 feature slides to the zoom-out → the demo → the finale → the asks). Red **Reset**: hold it about a second (it fills as you hold) to return everything to standby, the screen to the first slide and the phone to the checkout.
+- The dark strip at the bottom is for the presenter: the phone's status (Paired / Live / Offline), plus the slide number and title while the checkout is showing. **← / →** change slides. Blue **Skip** jumps to the start of the next section (title and agenda → About Mereb Pay → the status report → the merchant section → past the 12 feature slides to the zoom-out → the demo → the finale → the asks). Red **Reset**: hold it about a second (it fills as you hold) to return everything to standby, the screen and the phone to the first slide, and the checkout to a fresh start.
 - The phone number box is for show only. Nothing typed there is sent anywhere.
 
 ### Scanning in on slide 37
@@ -145,6 +147,6 @@ The slide order is one list in `components/slides/index.ts`. Moving or deleting 
 - Pairing: phones send `pair` / `mirror` (view, tab, method, digit count, scroll) with a localStorage `phoneId`; once paired, control from any other phone is refused (`{ ok: false, refused: true }`). The screen sends `unpair` on **R**. Logic in `refuse()` in `lib/server/hub.ts`.
 - The big screen owns its own state. Keyboard presses apply locally first, then sync to the server. After a server restart the screen pushes its state back. A PAY pressed while the screen was cut off is never dropped.
 - Brand tokens are in `lib/brand.ts`. No hex codes in components.
-- **`npm run verify`** runs the Playwright end-to-end check (all slides, keyboard, phone PAY from slide 1, console errors, offline, killing the server mid-deck) and writes screenshots plus a contact sheet to `verify-output/`.
+- **`npm run verify`** runs the Playwright end-to-end check (all slides, keyboard, the phone showing the current slide, phone PAY on the demo, console errors, offline, killing the server mid-deck) and writes screenshots plus a contact sheet to `verify-output/`.
 
 *The finale is a ceremonial simulation. It makes no payment and calls no payment system.*

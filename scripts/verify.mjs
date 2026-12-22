@@ -310,7 +310,7 @@ const approvedProbs = await layoutProblems();
 check("Finale screen: no overflow", approvedProbs.length === 0, approvedProbs.join("; "));
 await shot("ceremony-approved", `${CER + 1} · Mereb Pay is now live`);
 
-// ── 3: phone PAY fires the screen from slide 1 ─────────────────────────
+// ── 3: phone remote: slide view, then PAY on the demo ─────────────────────────
 await screen.keyboard.press("r");
 await sleep(500);
 await screen.keyboard.press("Home");
@@ -348,6 +348,22 @@ check("Phone ← / → drive the screen", afterNext === before + 1 && (await sli
   await sleep(700);
 }
 
+// Off the demo the phone shows the slide on screen; the checkout appears only on the demo.
+{
+  const mode0 = await phone.locator('[data-testid="remote"]').getAttribute("data-mode");
+  const previewId = await phone.locator('[data-testid="slide-preview"]').getAttribute("data-slide-id");
+  const noCheckout = (await phone.getByRole("button", { name: "Banks" }).count()) === 0;
+  await screen.keyboard.press("End");
+  await sleep(1200);
+  const mode1 = await phone.locator('[data-testid="remote"]').getAttribute("data-mode");
+  const hasCheckout = (await phone.getByRole("button", { name: "Banks" }).count()) === 1;
+  check(
+    "Phone shows the current slide off the demo, and the checkout on the demo",
+    mode0 === "slide" && previewId === slideIds[0] && noCheckout && mode1 === "checkout" && hasCheckout,
+    `mode ${mode0}→${mode1} preview=${previewId} checkout ${!noCheckout}→${hasCheckout}`,
+  );
+}
+
 await phone.getByRole("button", { name: "Banks" }).tap();
 await phone.getByRole("button", { name: "Dashen Bank" }).tap();
 await phone.locator('[data-testid="pay"]').tap();
@@ -369,9 +385,9 @@ await phone.locator('[data-testid="confirm-pin"]').tap({ force: true, timeout: 5
 await sleep(4200);
 const p2 = await phaseOf();
 check(
-  "Phone PAY from slide 1 jumps to the demo and fires there",
-  before === 0 && jumped === DEMO && p1 === "processing" && p2 === "approved" && (await slideIndex()) === DEMO,
-  `from=${before} to=${jumped} ${p1}→${p2}`,
+  "Phone PAY on the demo fires the payment there",
+  jumped === DEMO && p1 === "processing" && p2 === "approved" && (await slideIndex()) === DEMO,
+  `at=${jumped} ${p1}→${p2}`,
 );
 check("Pay cannot fire twice (disabled, then replaced by processing)", payDisabled);
 check("The method picked on the phone reaches the screen", methodSeen === "dashen-bank", `method=${methodSeen}`);

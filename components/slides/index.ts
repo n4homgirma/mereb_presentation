@@ -101,6 +101,23 @@ export const SLIDES: SlideDef[] = [
   { id: "thank-you", section: "close", label: "Thank you", Component: ThankYouSlide, chrome: false },
 ];
 
+const SECTION_NAMES: Record<string, string> = {
+  intro: "Opening",
+  about: "How Mereb Pay works",
+  report: "Six-month status report",
+  merchants: "How merchants use Mereb Pay",
+  "merchants-out": "Live demo",
+  "live-phone": "Live demo",
+  ceremony: "Finale",
+  close: "Closing",
+};
+
+/** The phone remote's name for the part of the show a slide belongs to. */
+export function sectionName(i: number): string {
+  const s = SLIDES[i];
+  return (s && (SECTION_NAMES[s.section ?? s.id] ?? SECTION_NAMES[s.id])) ?? "";
+}
+
 /** Skip on the phone: the first slide of the next section (or the last slide). */
 export function nextSectionStart(i: number): number {
   const here = SLIDES[i]?.section ?? SLIDES[i]?.id;

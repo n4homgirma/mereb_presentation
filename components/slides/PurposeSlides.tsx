@@ -113,8 +113,7 @@ const SHINE_GRADIENT =
 export function MerebSlide() {
   const letters = weAreMereb.word.split("");
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center" aria-label={weAreMereb.sentence}>
-      <span className="sr-only">{weAreMereb.sentence}</span>
+    <div className="absolute inset-0 flex flex-col items-center justify-center" role="img" aria-label={weAreMereb.sentence}>
 
       {/* a soft aqua bloom behind the word once it has formed */}
       <motion.div

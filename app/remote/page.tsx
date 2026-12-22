@@ -5,7 +5,8 @@ import { payment, PIN_LENGTH } from "@/content/product";
 import { ceremonyTiming } from "@/lib/brand";
 import { PHONE_ORIGIN, type ConfigResponse, type ControlAction, type PhoneTab, type PhoneView } from "@/lib/show/types";
 import { PhoneFlow } from "@/components/product/PhoneFlow";
-import { SLIDES, nextSectionStart } from "@/components/slides";
+import { SLIDES, nextSectionStart, sectionName } from "@/components/slides";
+import { SlidePreview } from "@/components/remote/SlidePreview";
 import { useServerLink } from "@/lib/show/useServerLink";
 
 /**
@@ -322,9 +323,24 @@ export default function RemotePage() {
   const paidAt = show?.phase === "paid" ? show.paidAt : null;
   const paidMethod = show?.phase === "paid" ? show.method : method;
 
+  // The checkout is the customer's phone: it shows on the live demo, and while
+  // a payment is under way. Every other slide shows what is on the big screen.
+  const onDemo = !!show && show.slide === show.demoIndex;
+  const showCheckout = onDemo || view === "pin" || view === "processing";
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [showCheckout]);
+
   return (
-    <div className="flex min-h-[100dvh] touch-manipulation flex-col bg-ui-canvas text-ui-ink select-none" data-testid="remote">
+    <div
+      className={`flex min-h-[100dvh] touch-manipulation flex-col select-none ${showCheckout ? "bg-ui-canvas text-ui-ink" : "bg-deep text-cloud"}`}
+      data-testid="remote"
+      data-mode={showCheckout ? "checkout" : "slide"}
+    >
       <main className="mx-auto w-full max-w-[480px] flex-1 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-4 text-[15px]">
+        {!showCheckout ? (
+          <NowShowing show={show} />
+        ) : (
         <PhoneFlow
           view={view}
           tab={tab}
@@ -343,6 +359,7 @@ export default function RemotePage() {
           onView={chooseView}
           onDone={done}
         />
+        )}
       </main>
 
       {/* presenter strip: visually separate from the checkout */}
@@ -356,7 +373,7 @@ export default function RemotePage() {
           {/* where the show is, and this phone's link to it */}
           <p className="mb-2 flex items-center gap-2 text-[12px] text-cloud/75" data-testid="remote-slide" data-slide={show?.slide ?? -1}>
             <span className="min-w-0 flex-1 truncate">
-              {show ? (
+              {!showCheckout ? null : show ? (
                 <>
                   <span className="tabular text-cloud/50">
                     {show.slide + 1}/{show.count}
@@ -431,5 +448,45 @@ export default function RemotePage() {
         </div>
       </footer>
     </div>
+  );
+}
+
+/** Not on the demo: what the big screen is showing, and what comes next. */
+function NowShowing({ show }: { show: ShowState | null }) {
+  if (!show) {
+    return (
+      <div className="flex min-h-[60dvh] flex-col items-center justify-center gap-3 text-cloud/70" data-testid="now-showing">
+        <span className="spin inline-block size-8 rounded-full border-2 border-cloud/20 border-t-aqua" />
+        Connecting to the show…
+      </div>
+    );
+  }
+  const def = SLIDES[show.slide];
+  const next = SLIDES[show.slide + 1];
+  const nextIsDemo = show.slide + 1 === show.demoIndex;
+  return (
+    <section className="pt-2" data-testid="now-showing" data-slide={show.slide}>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[11px] font-semibold tracking-[0.28em] text-aqua uppercase">On screen now</p>
+        <p className="truncate text-[12px] text-cloud/60">{sectionName(show.slide)}</p>
+      </div>
+      <div className="mt-3">
+        <SlidePreview show={show} />
+      </div>
+      <div className="mt-5 flex items-baseline gap-3">
+        <span className="tabular text-[44px] leading-none font-extrabold tracking-[-0.02em]">{show.slide + 1}</span>
+        <span className="tabular text-[17px] text-cloud/50">of {show.count}</span>
+      </div>
+      <h1 className="mt-2 text-[24px] leading-[1.2] font-bold tracking-[-0.01em]" data-testid="now-title">
+        {def?.label ?? "—"}
+      </h1>
+      {next && (
+        <p className="mt-5 rounded-xl border border-cloud/12 bg-anchor/40 px-4 py-3 text-[14px] leading-snug text-cloud/75" data-testid="up-next">
+          <span className="mr-2 text-[11px] font-semibold tracking-[0.2em] text-cloud/50 uppercase">Up next</span>
+          <span className="tabular text-cloud/50">{show.slide + 2}</span> · {next.label}
+          {nextIsDemo && <span className="mt-1 block text-[13px] text-aqua">The checkout opens on this phone.</span>}
+        </p>
+      )}
+    </section>
   );
 }
