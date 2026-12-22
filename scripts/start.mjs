@@ -125,6 +125,9 @@ ${AQUA(line)}
   Big screen (this laptop):   ${B(`http://localhost:${port}`)}
   Finale only:                http://localhost:${port}/ceremony
 
+  ${B("Other PCs (extra screens), type ONE of these")} (same Wi-Fi; they follow, never drive):
+${ips.length ? ips.map((ip) => `     ${AQUA(`http://${ip}:${port}/?follow`)}`).join("\n") : YELLOW("     No network found. Other PCs can't connect.")}
+
   ${B("On the phone, type ONE of these")} (same Wi-Fi as this laptop):
 ${ips.length ? ips.map((ip) => `     ${AQUA(B(`http://${ip}:${port}/remote`))}`).join("\n") : YELLOW("     No network found. Phone won't connect; the keyboard still works.")}
 

@@ -29,6 +29,22 @@ function onFinale(s: Local): Local {
   return { ...s, phase: "approved", paidAt: Date.now(), method: payment.defaultMethod, quiet: false };
 }
 
+/**
+ * `?follow` in the address makes this screen a follower: one of the extra PCs
+ * that only mirror the show. It never pushes its state to the server and its
+ * keyboard does not move the show (F for fullscreen still works), so a stray
+ * key, a reconnect or a server restart on one PC can't move the other screens.
+ * The laptop without `?follow` stays the master.
+ */
+function readFollower(): boolean {
+  try {
+    const q = new URLSearchParams(window.location.search).get("follow");
+    return q !== null && q !== "0" && q !== "false";
+  } catch {
+    return false;
+  }
+}
+
 function newClientId() {
   return `screen-${Math.random().toString(36).slice(2, 10)}`;
 }
@@ -54,6 +70,10 @@ export function ShowProvider({
   });
   const [prefs, setPrefs] = useState<Prefs>({ hideUrl: false });
   const [phone, setPhone] = useState<PhoneMirror | null>(null);
+  const [follower, setFollower] = useState(false);
+  /** read once, before the first server message (see readFollower) */
+  const followerRef = useRef<boolean | null>(null);
+  const isFollower = () => (followerRef.current ??= readFollower());
 
   const localRef = useRef(local);
   const modeRef = useRef(mode);
@@ -70,15 +90,16 @@ export function ShowProvider({
   }, []);
 
   const pushSync = useCallback(async (s: Local) => {
-    const state: SyncPayload = {
+    const shape: SyncPayload = { count: SLIDES.length, ceremonyIndex: CEREMONY_INDEX, demoIndex: DEMO_INDEX };
+    // A follower only tells the server the deck's shape (so the phone can reach
+    // every slide even before the master is open), never the slide or payment.
+    const state: SyncPayload = isFollower() ? shape : {
       phase: toServer(s.phase),
       paidAt: isPaid(s.phase) ? s.paidAt : null,
       method: isPaid(s.phase) ? s.method : null,
-      count: SLIDES.length,
-      ceremonyIndex: CEREMONY_INDEX,
-      demoIndex: DEMO_INDEX,
+      ...shape,
     };
-    if (modeRef.current === "deck") state.slide = s.slide;
+    if (modeRef.current === "deck" && !isFollower()) state.slide = s.slide;
     try {
       const r = await fetch("/api/control", {
         method: "POST",
@@ -241,6 +262,12 @@ export function ShowProvider({
 
       if (b.origin && b.origin === clientId.current) return; // our own echo
 
+      if (isFollower()) {
+        // Followers mirror the server, including right after a restart.
+        adopt(s, firstEver);
+        if (firstEver || restarted) void pushSync(localRef.current);
+        return;
+      }
       if (firstEver) {
         adopt(s, true);
         // Tell the server this deck's shape (slide count, where the ceremony is).
@@ -249,6 +276,10 @@ export function ShowProvider({
       }
       if (restarted) {
         // Server came back empty. The laptop is the truth: push our state.
+        // Stay "dirty" until that push lands, so a broadcast of the empty
+        // state meanwhile (e.g. a follower reporting the deck shape) can't
+        // pull this screen back to slide 1.
+        dirty.current = true;
         void pushSync(localRef.current);
         return;
       }
@@ -279,6 +310,7 @@ export function ShowProvider({
   // ── prefs: restore after mount (keeps SSR markup identical) ───────────
   useEffect(() => {
     clientId.current = newClientId();
+    setFollower(isFollower());
     try {
       setPrefs((p) => ({
         ...p,
@@ -300,6 +332,8 @@ export function ShowProvider({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      // A follower's keyboard and clicker only toggle fullscreen.
+      if (isFollower() && e.key !== "f" && e.key !== "F") return;
       switch (e.key) {
         case "ArrowRight":
         case "ArrowDown":
@@ -366,8 +400,8 @@ export function ShowProvider({
           : "calm";
 
   const value = useMemo<ShowContextValue>(
-    () => ({ local, prefs, link, mode, phoneUrls, phone }),
-    [local, prefs, link, mode, phoneUrls, phone],
+    () => ({ local, prefs, link, mode, phoneUrls, phone, follower }),
+    [local, prefs, link, mode, phoneUrls, phone, follower],
   );
 
   // Confetti when the payment is approved on the demo slide, and once more

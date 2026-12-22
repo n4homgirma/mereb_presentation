@@ -40,7 +40,7 @@ export function SlidePreview({ show }: { show: ShowState }) {
       dir: 1,
       from: show.slide,
     };
-    return { local, prefs: { hideUrl: true }, link: "live", mode: "deck", phoneUrls: [], phone: show.phone };
+    return { local, prefs: { hideUrl: true }, link: "live", mode: "deck", phoneUrls: [], phone: show.phone, follower: true };
   }, [show.slide, show.phase, show.paidAt, show.method, show.phone]);
 
   const { Component } = def;

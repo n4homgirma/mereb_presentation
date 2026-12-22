@@ -33,6 +33,8 @@ export interface ShowContextValue {
   phoneUrls: string[];
   /** the phone that scanned the pairing QR (server state), null if none */
   phone: PhoneMirror | null;
+  /** this screen mirrors the show and never drives it (`?follow`) */
+  follower: boolean;
 }
 
 export const ShowContext = createContext<ShowContextValue | null>(null);
