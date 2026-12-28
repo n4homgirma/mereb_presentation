@@ -16,12 +16,11 @@ const sectionVariants: Variants = {
 };
 
 export function Deck() {
-  const { local, phone } = useShow();
+  const { local } = useShow();
   const def = SLIDES[local.slide] ?? SLIDES[0];
   const { Component } = def;
-  // The live demo waiting for its phone: just the phone and its QR, nothing else.
   // The PIN moment on the live demo: the phone is zoomed in to the top edge, so the corner logo and progress step aside.
-  const live = def.id === "live-phone" ? demoPhone(phone, local) : null;
+  const live = def.id === "live-phone" ? demoPhone(local) : null;
   const pinMoment = live?.view === "pin" && local.phase !== "processing" && local.phase !== "approved";
   const chrome = (def.id === "live-phone" && !live) || pinMoment ? false : def.chrome;
 

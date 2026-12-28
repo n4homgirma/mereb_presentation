@@ -9,17 +9,16 @@ import type { IconName } from "@/components/ui/Icon";
 /** The footer line on every report slide. */
 export const reportFooter = "Mereb Payment Technology S.C. | Six-Month Status Report";
 
-/** Title slide: the report's title (the deck's "Soft launch & demo" sits above it as a label). */
+/** Title slide: the report's title (the deck's "Soft launch" sits above it as a label). */
 export const reportTitle = {
-  label: "Soft launch & demo",
+  label: "Soft launch",
   headline: "Mereb Pay: From Licence to Launch",
   subtitle: "Six-month status report to stakeholders",
   presenter: "Presented by Tsegab Samuel, Chief Executive Officer",
-  date: "22 December 2026",
   tagline: "Every payment, connected.",
 };
 
-/** Agenda: the report's ten topics, plus where the product walkthrough and the demo sit. */
+/** Agenda: the report's ten topics, plus where the product walkthrough and the payment screens sit. */
 export const agenda = {
   eyebrow: "Agenda",
   headline: "What I will cover today",
@@ -34,7 +33,7 @@ export const agenda = {
     "People, office and governance",
     "Challenges and how we solved them",
     "Soft launch and next steps",
-    "Live demo: the first transaction",
+    "How a payment works",
     "What we ask of you",
   ],
 };
@@ -48,7 +47,7 @@ export const standToday = {
     { icon: "shield", title: "Security certified", body: "INSA security certification obtained", strong: true },
     { icon: "book", title: "16 documents", body: "Policies, procedures and manuals required by the National Bank", strong: false },
     { icon: "plug", title: "2 rails tested", body: "EthSwitch and telebirr integration tests completed", strong: false },
-    { icon: "rocket", title: "23 December", body: "Soft launch with Holding Group companies, starting with Noble", strong: false },
+    { icon: "rocket", title: "23 December", body: "Soft launch started with Holding Group companies, starting with Pitron Tech", strong: false },
   ] satisfies { icon: IconName; title: string; body: string; strong: boolean }[],
 };
 
@@ -156,8 +155,8 @@ export const journeyPart2 = {
     },
     {
       when: "December",
-      title: "Ready to launch",
-      body: "Three-year strategy finalised. EthSwitch and telebirr integration tests completed. Soft launch plan sent to the Board. Five staff ready.",
+      title: "Soft launch",
+      body: "Three-year strategy finalised. EthSwitch and telebirr integration tests completed. Soft launch was done on December 23, 2026.",
     },
   ] satisfies TimelineEntry[],
 };
@@ -166,9 +165,9 @@ export const documents = {
   eyebrow: "Documents, policies and manuals",
   headline: "All documents required by the National Bank are complete",
   counts: [
-    { n: "8", title: "Policies and procedures", body: "Prepared with New Paradigm Training and Consulting", accent: false },
+    { n: "7", title: "Policies and procedures", body: "Prepared with New Paradigm Training and Consulting", accent: false },
     { n: "1", title: "HR Manual", body: "Prepared with New Paradigm Training and Consulting", accent: false },
-    { n: "7", title: "Manuals and procedures", body: "Developed in house by the Mereb Pay team", accent: true },
+    { n: "8", title: "Manuals and procedures", body: "Developed in house by the Mereb Pay team", accent: true },
   ],
   lists: [
     {
@@ -226,7 +225,7 @@ export const teamReady = {
     {
       icon: "scales",
       title: "Governance",
-      body: "A Board of five to seven directors, at least one-third independent, with Audit and Risk, Governance and HR, and Technology committees.",
+      body: "A Board of three directors, at least one-third independent, with Audit and Risk, Governance and HR, and Technology committees.",
     },
     {
       icon: "megaphone",

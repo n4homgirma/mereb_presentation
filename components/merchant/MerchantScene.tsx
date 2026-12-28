@@ -26,8 +26,7 @@ import type { PhoneMirror as PhoneMirrorState } from "@/lib/show/types";
  *             button now reads "Open checkout"; the cursor rests on the MacBook
  *   → live demo: the cursor glides to that button and clicks (tap), then the
  *     MacBook fades and the iPhone moves to the left, straight on the
- *     checkout (live): no pairing QR. It mirrors the presenter's phone once
- *     that phone is on the demo, while the demo slide narrates on the right
+ *     checkout (live), while the demo slide narrates on the right
  */
 type Target = "intro" | "zoomed" | "outro" | "live";
 type Step = "intro" | "cursor" | "clicked" | "zoomed" | "outro" | "tap" | "live";
@@ -59,14 +58,14 @@ const CURSOR_REST = { x: 52, y: 47 };
 const TAP_BUTTON = { x: 96, y: 56.6 };
 
 export function MerchantScene() {
-  const { local, phone: real } = useShow();
+  const { local } = useShow();
   const def = SLIDES[local.slide];
   const feature = def?.feature;
   const target: Target =
     typeof feature === "number" ? "zoomed" : def?.id === "merchants-out" ? "outro" : def?.id === "live-phone" ? "live" : "intro";
   const nav = typeof feature === "number" ? merchantFeatures[feature]?.nav : undefined;
-  // what the phone's checkout shows (the paired phone, or a stand-in)
-  const phoneState = demoPhone(real, local);
+  // what the phone's checkout shows
+  const phoneState = demoPhone(local);
 
   const [step, setStep] = useState<Step>(target);
   const prev = useRef(target);
@@ -259,7 +258,7 @@ export function MerchantScene() {
                 phone={phoneState}
                 paidAt={local.paidAt}
                 paidMethod={local.method}
-                focus={step === "live" ? mirrorFocus(phoneState, activeStep(phoneState, local)) : 0}
+                focus={step === "live" ? mirrorFocus(phoneState, activeStep(local)) : 0}
                 zoom={pinZoom ? PIN_ZOOM : undefined}
                 cover={
                   step === "live" ? null : (
@@ -367,7 +366,7 @@ function Cursor({ click, clickDelay }: { click: boolean; clickDelay: number }) {
 function mirrorFocus(phone: PhoneMirrorState, active: number) {
   if (phone.view === "checkout") return active === 3 || active === 4 ? 1 : 0;
   // PIN: the phone runs past the stage's bottom edge, so once typing starts,
-  // glide down to keep the keypad and Confirm in view.
-  if (phone.view === "pin") return (phone.pin ?? 0) > 0 ? 1 : 0;
+  // glide down just enough to keep the dots, the keypad and Pay all in view.
+  if (phone.view === "pin") return (phone.pin ?? 0) > 0 ? 0.8 : 0;
   return 0;
 }

@@ -36,8 +36,6 @@ export const productColors = {
   ink: "#0D1F3C",
   button: "#0A4C9A",
   success: "#27A46B",
-  /** presenter controls only (the remote's Reset); never on the projected screen */
-  danger: "#D64545",
 } as const;
 
 export type RGB = readonly [number, number, number];
@@ -76,7 +74,6 @@ export const networkTokens = {
 /** Ceremony timing (ms). Processing ticks three steps across this window. */
 export const ceremonyTiming = {
   processingMs: 2400,
-  payCooldownMs: 3000,
 } as const;
 
 /** CSS custom properties, injected on <html>. */
@@ -96,7 +93,6 @@ export function cssVariables(): Record<string, string> {
     "--mp-ui-ink": productColors.ink,
     "--mp-ui-button": productColors.button,
     "--mp-ui-success": productColors.success,
-    "--mp-ui-danger": productColors.danger,
     "--mp-headline-tracking": typography.headline.tracking,
     "--mp-eyebrow-tracking": typography.eyebrow.tracking,
   };

@@ -123,14 +123,14 @@ export const closing = {
 };
 
 export const firstTransaction = {
-  eyebrow: "The first transaction",
-  line1: "Mereb Pay has never processed a payment.",
-  line2: "That changes in a moment.",
+  eyebrow: "How a payment works",
+  line1: "Paying with Mereb Pay takes",
+  line2: "a few simple steps.",
 };
 
-/** Slide before the finale: the checkout opens on the phone, and the screen mirrors it. */
+/** Slide before the finale: a payment on the phone, screen by screen. */
 export const livePhone = {
-  eyebrow: "Live demo",
+  eyebrow: "Paying with telebirr",
   /** the iPhone's button on the merchant outro, tapped to open the checkout */
   checkoutButton: "Open checkout",
   /** right-hand narration once the phone is on screen, keyed by the live step */
@@ -142,6 +142,10 @@ export const livePhone = {
     method: {
       title: "Choosing how to pay",
       body: "Wallets or banks. Mereb Pay is connected with two of Ethiopia’s main payment services, so customers can pay with what they already have.",
+    },
+    chosen: {
+      title: "telebirr is chosen",
+      body: "The customer taps telebirr, the wallet they already use.",
     },
     number: {
       title: "Entering the phone number",

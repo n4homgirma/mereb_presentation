@@ -14,24 +14,21 @@ const glide = { type: "spring", stiffness: 90, damping: 20, mass: 1 } as const;
 const zoomGlide = { type: "spring", stiffness: 48, damping: 16, mass: 1.1 } as const;
 
 /**
- * The live demo (right before the finale).
+ * How a payment goes, screen by screen (right before the finale). Not a live
+ * demo: each → shows the next screen (STEP in demoPhone.ts), and the phone
+ * number and PIN type themselves.
  *
  * The iPhone itself belongs to the merchant scene behind this slide (see
  * MerchantScene): it is clicked beside the MacBook, then moves to the left,
- * straight on the checkout (no pairing QR), and mirrors the presenter's
- * phone once that phone is on the demo. This slide narrates on the right,
- * with the five steps in a row underneath. Pay, processing, Payment successful and the receipt
- * all play out here (confetti on approval); Done on the phone's receipt moves
- * the show to the finale.
- *
- * With no phone paired, a stand-in phone shows the checkout and, fired from
- * the keyboard, the same processing → success, so the slide works without a phone.
+ * straight on the checkout. This slide narrates on the right, with the five
+ * steps in a row underneath. After the PIN, processing and Payment successful
+ * play out here (confetti on approval), and → moves on to the finale.
  */
 export function LivePhoneSlide() {
-  const { phone: real, local } = useShow();
-  const phone = demoPhone(real, local);
+  const { local } = useShow();
+  const phone = demoPhone(local);
   const processing = local.phase === "processing" || phone?.view === "processing";
-  const active = activeStep(phone, local);
+  const active = activeStep(local);
   const story = narration(active, phone, local.phase);
   // Stepping forward from the merchants outro, the cursor first taps Open
   // checkout and the phone moves left: the text waits until it is out of the way.
@@ -42,7 +39,7 @@ export function LivePhoneSlide() {
   const pinMoment = phone.view === "pin" && local.phase !== "processing" && local.phase !== "approved";
 
   return (
-    <div className="absolute inset-0" data-testid="live-phone" data-paired={real ? "yes" : "no"}>
+    <div className="absolute inset-0" data-testid="live-phone">
       <AnimatePresence>
         {phone && (
           <motion.div
@@ -100,7 +97,7 @@ export function LivePhoneSlide() {
 
 function narration(active: number, phone: Mirror | null, phase: LocalPhase) {
   const n = copy.now;
-  if (active <= 2) return n.method;
+  if (active <= 2) return phone?.picked ? n.chosen : n.method;
   if (active === 3) return n.number;
   if (phase === "processing" || phone?.view === "processing") return n.processing;
   if (phone?.view === "pin") return n.pin;
@@ -111,7 +108,7 @@ function narration(active: number, phone: Mirror | null, phase: LocalPhase) {
 function Steps({ phone, active, horizontal, processing }: { phone: Mirror | null; active: number; horizontal: boolean; processing: boolean }) {
   const s = copy.steps;
   const state = (i: number): StepState => (i < active ? "done" : i === active ? "active" : "pending");
-  const methodChosen = active > 2;
+  const methodChosen = !!phone?.picked;
 
   const rows: { title: string; body: React.ReactNode; key: string }[] = [
     { key: "open", title: s.open.title, body: s.open.done },
@@ -181,7 +178,7 @@ function Steps({ phone, active, horizontal, processing }: { phone: Mirror | null
   );
 }
 
-/** +251 and one slot per digit: each fills with its digit as the presenter types. */
+/** +251 and one slot per digit: each fills with its digit. */
 function NumberSlots({ number }: { number: string }) {
   const typed = number.replace(/\D/g, "").slice(0, 10);
   const slots = Math.max(PHONE_DIGITS, typed.length);

@@ -16,10 +16,10 @@ export const company = {
   email: "mereja@merebpay.com",
 };
 
-/** The first transaction. */
+/** The payment shown on the phone screens and the finale. */
 export const payment = {
   merchant: "Mereb Pay",
-  description: "First transaction",
+  description: "Payment",
   currency: "ETB",
   amount: 100,
   amountText: "100.00",
@@ -136,8 +136,7 @@ export const receiptCopy = {
   done: "Done",
 };
 
-/** The QR modal slide. Deliberately NOT the remote's address: anyone in the
- *  audience could scan it. This is the checkout domain from the product. */
+/** The QR modal slide. This is the checkout domain from the product. */
 export const qr = {
   value: "https://checkout.merebpay.com/",
   button: "Download QR Code",

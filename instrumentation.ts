@@ -16,17 +16,4 @@ export async function register() {
   } else {
     console.log("✓ All placeholders filled.");
   }
-
-  // The start script prints a full banner. If someone ran `next start`
-  // directly, still tell them what to type into the phone.
-  if (!process.env.MEREB_LAUNCHER) {
-    const { lanAddresses } = await import("./lib/server/hub");
-    const port = process.env.PORT || "3000";
-    const ips = lanAddresses();
-    console.log(
-      ips.length
-        ? `\nPhone remote: ${ips.map((ip) => `http://${ip}:${port}/remote`).join("  or  ")}\n`
-        : "\nNo LAN address found: the phone cannot connect. The keyboard still works.\n",
-    );
-  }
 }

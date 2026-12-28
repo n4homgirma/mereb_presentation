@@ -119,7 +119,7 @@ function Approved({ quiet, paidAt }: { quiet: boolean; paidAt: number | null }) 
         </div>
       </div>
 
-      {/* the first transaction card rises from the bottom of the screen */}
+      {/* the transaction record rises from the bottom of the screen */}
       <motion.div
         initial={quiet ? false : { y: "40rem", opacity: 1 }}
         animate={{ y: "0rem", opacity: 1 }}

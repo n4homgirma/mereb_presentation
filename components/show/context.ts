@@ -1,13 +1,16 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import type { LinkStatus } from "@/lib/show/useServerLink";
-import type { LocalPhase, PhoneMirror } from "@/lib/show/types";
+import type { LocalPhase } from "@/lib/show/types";
 
 export interface Local {
   slide: number;
   phase: LocalPhase;
   paidAt: number | null;
+  /** which screen of the payment slide is showing (STEP in demoPhone.ts) */
+  step: number;
+  /** digits typed so far on that screen (phone number or PIN) */
+  typed: number;
   /** payment method id from checkout (see content/product.ts) */
   method: string | null;
   /** true when APPROVED was restored on page load: no confetti, no replay */
@@ -19,22 +22,11 @@ export interface Local {
   from: number;
 }
 
-export interface Prefs {
-  hideUrl: boolean;
-}
-
 export type ShowMode = "deck" | "ceremony";
 
 export interface ShowContextValue {
   local: Local;
-  prefs: Prefs;
-  link: LinkStatus;
   mode: ShowMode;
-  phoneUrls: string[];
-  /** the phone that scanned the pairing QR (server state), null if none */
-  phone: PhoneMirror | null;
-  /** this screen mirrors the show and never drives it (`?follow`) */
-  follower: boolean;
 }
 
 export const ShowContext = createContext<ShowContextValue | null>(null);

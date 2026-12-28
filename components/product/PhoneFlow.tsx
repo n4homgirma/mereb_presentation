@@ -13,8 +13,7 @@ import { Receipt } from "./Receipt";
 /**
  * Everything the customer sees on the phone: checkout → PIN → processing →
  * Payment successful → receipt. Sized in px for a ~390px-wide phone.
- * The phone drives it; the big screen renders the same component read-only
- * (`mirror`) inside a phone frame, so the two always look identical.
+ * The big screen renders it read-only (`mirror`) inside a phone frame.
  */
 export interface PhoneFlowProps {
   view: PhoneView;

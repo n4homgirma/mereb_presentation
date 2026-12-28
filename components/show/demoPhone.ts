@@ -1,63 +1,51 @@
-import { payment } from "@/content/product";
-import type { LocalPhase, PhoneMirror } from "@/lib/show/types";
+import { payment, PIN_LENGTH } from "@/content/product";
+import type { PhoneMirror } from "@/lib/show/types";
 import type { Local } from "./context";
 
-/** on the way into the live demo, how long the cursor takes to tap Open checkout before the phone moves */
+/** on the way into the payment slide, how long the cursor takes to tap Open checkout before the phone moves */
 export const OPEN_CHECKOUT_MS = 1500;
 
 export const PHONE_DIGITS = 9; // an Ethiopian mobile number after +251
-/** what the stand-in phone shows as typed once it has paid */
-const STAND_IN_NUMBER = "911 234 567";
+/** the number typed on the phone */
+const SAMPLE_NUMBER = "911 234 567";
 
-const isPaid = (p: LocalPhase) => p === "processing" || p === "approved";
+/** The payment slide's screens, in order: each → shows the next one. */
+export const STEP = { checkout: 0, chosen: 1, number: 2, pay: 3, pin: 4, paid: 5 } as const;
 
-/**
- * The phone the live demo shows: the paired phone, or a stand-in, so the
- * demo always opens straight on the checkout (no pairing QR). Paid from the
- * keyboard with nothing paired, the stand-in shows processing, then success.
- */
-export function demoPhone(real: PhoneMirror | null, local: Local): PhoneMirror {
-  if (real) return real;
-  if (!isPaid(local.phase)) {
-    // nothing paired yet: a stand-in phone on a fresh checkout
-    return {
-      id: "stand-in",
-      pairedAt: 0,
-      bootId: "",
-      view: "checkout",
-      tab: "wallets",
-      method: payment.defaultMethod,
-      picked: false,
-      digits: 0,
-      number: "",
-      pin: 0,
-      scroll: 0,
-    };
+/** How much gets typed on a screen: the number, then the PIN. */
+export const typedTarget = (step: number) => (step === STEP.number ? PHONE_DIGITS : step === STEP.pin ? PIN_LENGTH : 0);
+
+/** The sample number up to its nth digit, spaces kept. */
+function firstDigits(n: number) {
+  let out = "";
+  for (const c of SAMPLE_NUMBER) {
+    if (c !== " " && n-- <= 0) break;
+    out += c;
   }
+  return out.trimEnd();
+}
+
+/** What the iPhone on the payment slide shows. */
+export function demoPhone({ step, typed, phase, method }: Local): PhoneMirror {
+  const paid = phase === "processing" || phase === "approved";
+  const digits = paid || step > STEP.number ? PHONE_DIGITS : step === STEP.number ? typed : 0;
+  const picked = paid || step >= STEP.chosen;
   return {
-    id: "stand-in",
-    pairedAt: 0,
-    bootId: "",
-    view: local.phase === "processing" ? "processing" : "success",
+    view: phase === "processing" ? "processing" : paid ? "success" : step === STEP.pin ? "pin" : "checkout",
     tab: "wallets",
-    method: local.method ?? payment.defaultMethod,
-    picked: true,
-    digits: PHONE_DIGITS,
-    number: STAND_IN_NUMBER,
-    pin: 0,
-    scroll: 0,
+    method: picked ? (method ?? payment.defaultMethod) : "",
+    picked,
+    digits,
+    number: firstDigits(digits),
+    pin: !paid && step === STEP.pin ? typed : 0,
+    // telebirr sits halfway down the checkout
+    scroll: !paid && step === STEP.chosen ? 0.6 : 0,
   };
 }
 
-/** 0 scan · 1 order · 2 method · 3 number · 4 pay · 5 sent */
-export function activeStep(phone: PhoneMirror | null, local: Local) {
-  if (!phone) return 0;
-  const processing = local.phase === "processing" || phone.view === "processing";
-  // while processing, "Tap Pay" stays live (spinning); approved ticks it off
-  // the PIN screen is still "Tap Pay": the payment fires on its Pay button
-  if (!isPaid(local.phase) && phone.view === "pin") return 4;
-  if (isPaid(local.phase) || phone.view !== "checkout") return processing ? 4 : 5;
-  if (!(phone.picked || phone.digits > 0)) return 2;
-  if (phone.digits < PHONE_DIGITS) return 3;
-  return 4;
+/** The row of steps: 2 method · 3 number · 4 pay (and PIN, processing) · 5 done */
+export function activeStep(local: Local) {
+  if (local.phase === "approved") return 5;
+  if (local.phase === "processing" || local.step >= STEP.pay) return 4;
+  return local.step === STEP.number ? 3 : 2;
 }

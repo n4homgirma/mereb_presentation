@@ -10,9 +10,7 @@ export { PHONE_ASPECT } from "./IPhone";
 
 
 /**
- * An iPhone on the big screen showing exactly what the paired phone shows:
- * same component, same view, tab, method, phone number and scroll position.
- * The PIN arrives only as a count and is drawn as dots.
+ * The iPhone on the big screen, showing the checkout, processing and success.
  *
  * The checkout is laid out at phone size (390px) and scaled to the frame.
  * The phone may stand taller than the stage (rising from its bottom edge),

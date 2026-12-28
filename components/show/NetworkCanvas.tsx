@@ -8,7 +8,7 @@ import { colors, networkTokens, rgb } from "@/lib/brand";
  * Mounted once in the screen layout and never unmounted, so it persists
  * through every slide transition.
  */
-export type NetMode = "calm" | "armed" | "wave" | "glow";
+export type NetMode = "calm" | "wave" | "glow";
 
 interface Levels {
   node: number;
@@ -22,7 +22,6 @@ interface Levels {
 const TARGET: Record<NetMode, Levels> = {
   // One look for the whole show; only the processing wave (below) changes it.
   calm: { node: 0.42, edge: 0.15, warm: 0, speed: 1 },
-  armed: { node: 0.42, edge: 0.15, warm: 0, speed: 1 },
   wave: { node: 0.36, edge: 0.12, warm: 0, speed: 0.6 },
   glow: { node: 0.42, edge: 0.15, warm: 0, speed: 1 },
 };

@@ -6,7 +6,7 @@ import { Logo } from "@/components/ui/Logo";
 import { rise } from "@/lib/motion";
 import { Frame } from "./Frame";
 
-/** The report's title, with the deck's "Soft launch & demo" as a label above it. */
+/** The report's title, with the deck's "Soft launch" as a label above it. */
 export function TitleSlide() {
   return (
     <Frame center>
@@ -24,10 +24,8 @@ export function TitleSlide() {
         <motion.p variants={rise} className="mt-[2rem] text-[2.5rem] font-medium text-aqua">
           {reportTitle.subtitle}
         </motion.p>
-        <motion.p variants={rise} className="mt-[3.5rem] flex items-center gap-[1.5rem] text-[1.625rem] text-cloud/85">
-          <span>{reportTitle.presenter}</span>
-          <span className="text-cloud/35">|</span>
-          <span>{reportTitle.date}</span>
+        <motion.p variants={rise} className="mt-[3.5rem] text-[1.625rem] text-cloud/85">
+          {reportTitle.presenter}
         </motion.p>
         <motion.p variants={rise} className="mt-[1.75rem] text-[1.625rem] text-aqua/90 italic">
           {reportTitle.tagline}

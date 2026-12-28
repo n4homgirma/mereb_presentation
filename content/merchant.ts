@@ -16,10 +16,10 @@ export const merchantIntro = {
   login: "Login",
 };
 
-/** Back out to the MacBook and iPhone, right before the live demo.
+/** Back out to the MacBook and iPhone, right before the payment screens.
  *  Its headline is `firstTransaction` in content/deck.ts. */
 export const merchantOutro = {
-  checkout: livePhone.checkoutButton, // the phone's button, tapped to open the checkout on the live demo
+  checkout: livePhone.checkoutButton, // the phone's button, tapped to open the checkout
 };
 
 export interface Feature {

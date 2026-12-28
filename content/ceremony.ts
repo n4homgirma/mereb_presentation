@@ -5,13 +5,13 @@
 
 export const ceremony = {
   standby: {
-    status: "AWAITING FIRST TRANSACTION",
+    status: "AWAITING TRANSACTION",
   },
   approved: {
     /** the finale's headline; `live` is drawn in aqua */
     title: "Mereb Pay",
     live: "is now live",
-    card: "THE FIRST TRANSACTION",
+    card: "TRANSACTION RECORD",
   },
 };
 

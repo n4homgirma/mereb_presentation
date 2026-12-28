@@ -46,12 +46,12 @@ let server;
 async function startServer() {
   server = spawn(process.execPath, [nextBin, "start", "-H", "0.0.0.0", "-p", String(PORT)], {
     cwd: root,
-    env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1", MEREB_LAUNCHER: "1", PORT: String(PORT) },
+    env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1", PORT: String(PORT) },
     stdio: ["ignore", "pipe", "pipe"],
   });
   for (let i = 0; i < 80; i++) {
     try {
-      const r = await fetch(`${BASE}/api/config`);
+      const r = await fetch(`${BASE}/`);
       if (r.ok) return;
     } catch {}
     await sleep(250);
@@ -60,7 +60,7 @@ async function startServer() {
 }
 function stopServer() {
   return new Promise((res) => {
-    if (!server || server.exitCode !== null) return res();
+    if (!server || server.exitCode !== null || server.signalCode !== null) return res();
     server.once("exit", () => res());
     server.kill("SIGKILL");
   });
@@ -101,9 +101,8 @@ function watch(page, label) {
 
 const screen = await context.newPage();
 watch(screen, "screen");
-await screen.goto(BASE, { waitUntil: "networkidle" }).catch(() => {}); // SSE keeps the network busy
+await screen.goto(BASE, { waitUntil: "networkidle" });
 await screen.waitForSelector('[data-testid="stage"]');
-await screen.waitForFunction(() => document.querySelector('[data-testid="link-status"]')?.getAttribute("data-status") === "live");
 await screen.evaluate(() => document.fonts.ready);
 
 const slideIndex = () => screen.locator('[data-testid="stage"]').getAttribute("data-slide").then(Number);
@@ -160,18 +159,22 @@ async function shot(name, label) {
 // ── 1 + 2: walk every slide with the arrow keys ────────────────────────
 await screen.keyboard.press("Home");
 await sleep(1400);
-const { count: slideCount, ceremonyIndex: CER } = await screen.evaluate(async () => (await (await fetch("/api/config")).json()).state);
+// count the slides: → stops at the last one
+for (let i = 0; i < 80; i++) await screen.keyboard.press("ArrowRight");
+await sleep(600);
+const slideCount = (await slideIndex()) + 1;
+await screen.keyboard.press("Home");
+await sleep(1400);
 let walkOk = true;
 const overflowReport = [];
 const slideIds = [];
 for (let i = 0; i < slideCount; i++) {
-  if (i > 0) await screen.keyboard.press("ArrowRight");
-  await sleep(1900); // let entrance animations settle
-  // On the demo, the first → skips the scan QR (the checkout shows); the next one moves on.
-  if (i > 0 && slideIds[i - 1] === "live-phone" && (await slideIndex()) === i - 1) {
+  // → until the slide changes: the payment slide has several screens of its own
+  for (let n = 0; i > 0 && n < 8 && (await slideIndex()) === i - 1; n++) {
     await screen.keyboard.press("ArrowRight");
-    await sleep(1900);
+    await sleep(80);
   }
+  await sleep(1900); // let entrance animations settle
   const idx = await slideIndex();
   if (idx !== i) walkOk = false;
   const id = await screen.locator('[data-testid="stage"]').getAttribute("data-slide-id");
@@ -181,6 +184,11 @@ for (let i = 0; i < slideCount; i++) {
   await shot(`slide-${String(i + 1).padStart(2, "0")}`, `${i + 1} · ${id}`);
 }
 const DEMO = slideIds.indexOf("live-phone");
+const CER = slideIds.indexOf("ceremony");
+async function goTo(i) {
+  await screen.keyboard.press("Home");
+  for (let n = 0; n < i; n++) await screen.keyboard.press("ArrowRight");
+}
 check(`Arrow keys walk all ${slideCount} slides`, walkOk);
 // title + agenda → about Mereb Pay → the status report → merchants → demo → finale → asks → thank you
 const REPORT = ["stand-today", "gateway", "who-we-are", "purpose", "mereb", "journey-1", "journey-2", "documents", "partners", "team-ready", "challenges", "pilot"];
@@ -195,17 +203,17 @@ check(
     !slideIds.includes("payment-success") && !slideIds.includes("receipt"),
   slideIds.join(" → "),
 );
-check("End jumps to the live demo", await (async () => { await screen.keyboard.press("End"); await sleep(500); return (await slideIndex()) === DEMO; })());
+check("End jumps to the payment slide", await (async () => { await screen.keyboard.press("End"); await sleep(500); return (await slideIndex()) === DEMO; })());
 await screen.keyboard.press("End");
 await sleep(400);
-for (let i = 0; i < slideCount; i++) await screen.keyboard.press("ArrowRight");
+for (let i = 0; i < 12; i++) await screen.keyboard.press("ArrowRight");
 await sleep(600);
 check("No text overflow or clipped descenders at 1920×1080", overflowReport.length === 0, overflowReport.join(" | "));
 
 // Merchant section: Login is clicked on the way in, then the spotlight follows each slide
 {
   const MER = slideIds.indexOf("merchants");
-  await fetch(`${BASE}/api/control`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "goto", index: MER }) });
+  await goTo(MER);
   await sleep(1500);
   const scene = screen.locator('[data-scene="merchant"]');
   const introStep = await scene.getAttribute("data-step").catch(() => null);
@@ -226,7 +234,7 @@ check("No text overflow or clipped descenders at 1920×1080", overflowReport.len
   // outro → demo: back out to MacBook + iPhone, the cursor taps "Open checkout",
   // the MacBook fades and the phone moves left, straight on the checkout (no QR)
   const OUT = slideIds.indexOf("merchants-out");
-  await fetch(`${BASE}/api/control`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "goto", index: OUT }) });
+  await goTo(OUT);
   await sleep(1800);
   const outStep = await scene.getAttribute("data-step").catch(() => null);
   const tapLabel = (await screen.locator('[data-testid="merchant-phone"]').innerText().catch(() => "")).includes("Open checkout");
@@ -242,7 +250,7 @@ check("No text overflow or clipped descenders at 1920×1080", overflowReport.len
     spot: await screen.locator('[data-testid="merchant-phone"]').getAttribute("data-spot"),
     cursor: await screen.locator('[data-testid="phone-cursor"]').count(),
     step: await scene.getAttribute("data-step").catch(() => "unmounted"),
-    chrome: await screen.locator("text=Live demo").count(),
+    chrome: await screen.locator("text=Paying with telebirr").count(),
   };
   await shot("demo-checkout", `${OUT + 2} · the phone, straight on the checkout`);
   check(
@@ -252,7 +260,7 @@ check("No text overflow or clipped descenders at 1920×1080", overflowReport.len
   );
   // back to the last slide for the next check
   await screen.keyboard.press("End");
-  for (let i = 0; i < slideCount; i++) await screen.keyboard.press("ArrowRight");
+  for (let i = 0; i < 12; i++) await screen.keyboard.press("ArrowRight");
   await sleep(600);
 }
 
@@ -261,51 +269,48 @@ await screen.keyboard.press("ArrowLeft");
 await sleep(300);
 check("ArrowLeft goes back", (await slideIndex()) === slideCount - 2);
 
-// No QR: the demo opens straight on the checkout; → opens the finale,
-// which has no "awaiting" screen: it is always "now live".
-await screen.keyboard.press("End");
-await sleep(1500);
-const skippedTo = {
-  slide: await slideIndex(),
-  view: await screen.locator('[data-testid="phone-mirror"]').getAttribute("data-view").catch(() => null),
-  qr: await screen.locator('[data-testid="pair-qr"]').count(),
-};
-await screen.keyboard.press("ArrowRight");
-await sleep(2500);
-check(
-  "Demo: opens straight on the checkout (no QR); → opens the finale straight on \"now live\" (no awaiting screen)",
-  skippedTo.slide === DEMO && skippedTo.view === "checkout" && skippedTo.qr === 0 &&
-    (await slideIndex()) === CER && (await phaseOf()) === "approved" && (await screen.locator('[data-testid="now-live"]').count()) === 1,
-  `skip=${skippedTo.slide}/${skippedTo.view} slide=${await slideIndex()} phase=${await phaseOf()}`,
-);
-
-// Keyboard only: End → Space pays ON the demo slide (confetti there, no jump)
+// The payment slide, screen by screen: each → shows the next one
 await screen.keyboard.press("Home");
-await sleep(600);
+await sleep(400);
 await screen.keyboard.press("End");
-await sleep(1200);
-await screen.keyboard.press("Space");
-await sleep(1300);
-const midPhase = await phaseOf();
-const midSlide = await slideIndex();
-await sleep(3600);
-const finalPhase = await phaseOf();
-const stayed = await slideIndex();
-const standInView = await screen.locator('[data-testid="phone-mirror"]').getAttribute("data-view").catch(() => null);
-check(
-  "End → Space pays on the demo slide and stays there (stand-in phone shows success)",
-  midSlide === DEMO && midPhase === "processing" && finalPhase === "approved" && stayed === DEMO && standInView === "success",
-  `slide=${midSlide}→${stayed} ${midPhase}→${finalPhase} phone=${standInView}`,
-);
-await shot(`slide-${String(DEMO + 1).padStart(2, "0")}-paid`, `${DEMO + 1} · demo (paid)`);
+await sleep(1900);
+const mirror = screen.locator('[data-testid="phone-mirror"]');
+const look = async () => ({
+  view: await mirror.getAttribute("data-view").catch(() => null),
+  method: await mirror.getAttribute("data-method").catch(() => null),
+  digits: await screen.locator('[data-testid="number-slots"]').getAttribute("data-digits").catch(() => null),
+  title: await screen.locator('[data-testid="live-narration"] h2').last().innerText().catch(() => ""),
+  phase: await phaseOf(),
+});
+const seen = [];
+const wants = [
+  ["checkout", { view: "checkout", method: "", digits: "0", title: "Choosing how to pay" }, 0],
+  ["telebirr", { view: "checkout", method: "telebirr", digits: "0", title: "telebirr is chosen" }, 1600],
+  ["number", { view: "checkout", method: "telebirr", digits: "9", title: "Entering the phone number" }, 3800],
+  ["pay", { view: "checkout", method: "telebirr", digits: "9", title: "Ready to pay" }, 1400],
+  ["pin", { view: "pin", title: "Confirming with a PIN" }, 3800],
+  ["success", { view: "success", phase: "approved", title: "Payment successful" }, 5200],
+];
+const payProbs = [];
+for (const [name, want, wait] of wants) {
+  if (wait) await screen.keyboard.press("ArrowRight");
+  await sleep(wait);
+  const got = await look();
+  const ok = (await slideIndex()) === DEMO && Object.entries(want).every(([k, v]) => got[k] === v);
+  seen.push(`${name}:${ok ? "ok" : JSON.stringify(got)}`);
+  payProbs.push(...(await layoutProblems()).map((p) => `${name} ${p}`));
+  await shot(`payment-${seen.length}-${name}`, `${DEMO + 1} · ${name}`);
+}
+check("Payment slide: checkout → telebirr → number → pay → PIN → success, one → each", seen.every((x) => x.endsWith(":ok")), seen.join(" "));
+check("Payment screens: no overflow", payProbs.length === 0, payProbs.join("; "));
 
-// Space again → the finale: "Mereb Pay is now live" + the first transaction card
+// Space again → the finale: "Mereb Pay is now live" + the transaction record
 await screen.keyboard.press("Space");
 await sleep(4200);
 const liveText = await screen.locator('[data-testid="now-live"]').innerText().catch(() => "");
 const receiptText = await screen.locator('[data-testid="receipt"]').innerText().catch(() => "");
 check(
-  "Space after paying opens the finale with the first transaction card",
+  "Space after paying opens the finale with the transaction record",
   (await slideIndex()) === CER && /Mereb Pay is now live/.test(liveText) && /#000001/.test(receiptText) && /ETB 100\.00/.test(receiptText),
   `slide=${await slideIndex()} "${liveText}"`,
 );
@@ -313,186 +318,36 @@ const approvedProbs = await layoutProblems();
 check("Finale screen: no overflow", approvedProbs.length === 0, approvedProbs.join("; "));
 await shot("ceremony-approved", `${CER + 1} · Mereb Pay is now live`);
 
-// ── 3: phone remote: slide view, then PAY on the demo ─────────────────────────
-await screen.keyboard.press("r");
-await sleep(500);
-await screen.keyboard.press("Home");
-await sleep(1200);
-const phoneCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-const phone = await phoneCtx.newPage();
-watch(phone, "phone");
-await phone.goto(`${BASE}/remote`);
-await phone.waitForFunction(() => document.querySelector('[data-testid="remote-status"]')?.getAttribute("data-status") === "online");
-await phone.screenshot({ path: path.join(out, "remote.png"), fullPage: true });
-const before = await slideIndex();
-// phone navigation
-await phone.locator('[data-testid="next"]').tap();
-await sleep(700);
-const afterNext = await slideIndex();
-await phone.locator('[data-testid="prev"]').tap();
-await sleep(700);
-check("Phone ← / → drive the screen", afterNext === before + 1 && (await slideIndex()) === before);
-// Skip: on to the next section (title → about → the report → the merchant section)
-{
-  const skips = [];
-  for (let i = 0; i < 3; i++) {
-    await phone.locator('[data-testid="skip"]').tap();
-    await sleep(800);
-    skips.push(slideIds[await slideIndex()]);
-  }
-  const noArm = (await phone.locator('[data-testid="arm"]').count()) === 0;
-  const resetLabel = (await phone.locator('[data-testid="reset"]').innerText()).trim();
-  check(
-    "Phone Skip jumps by section (title → about → report → merchants); no Arm button; Reset is labelled Reset",
-    skips.join(",") === "what-is,stand-today,merchants" && noArm && resetLabel.toLowerCase() === "reset",
-    `skips=${skips.join(" → ")} arm=${!noArm} reset="${resetLabel}"`,
-  );
-  await screen.keyboard.press("Home");
-  await sleep(700);
-}
+// ── 3: reload, going back, reset, /ceremony ────────────────────────────
+await screen.reload({ waitUntil: "networkidle" });
+await screen.waitForSelector('[data-testid="now-live"]', { timeout: 5000 }).catch(() => {});
+await sleep(600);
+check("Reload stays on the finale, still live", (await slideIndex()) === CER && (await phaseOf()) === "approved", `slide=${await slideIndex()} phase=${await phaseOf()}`);
 
-// Off the demo the phone shows the slide on screen; the checkout appears only on the demo.
-{
-  const mode0 = await phone.locator('[data-testid="remote"]').getAttribute("data-mode");
-  const previewId = await phone.locator('[data-testid="slide-preview"]').getAttribute("data-slide-id");
-  const noCheckout = (await phone.getByRole("button", { name: "Banks" }).count()) === 0;
-  await screen.keyboard.press("End");
-  await sleep(1200);
-  const mode1 = await phone.locator('[data-testid="remote"]').getAttribute("data-mode");
-  const hasCheckout = (await phone.getByRole("button", { name: "Banks" }).count()) === 1;
-  check(
-    "Phone shows the current slide off the demo, and the checkout on the demo",
-    mode0 === "slide" && previewId === slideIds[0] && noCheckout && mode1 === "checkout" && hasCheckout,
-    `mode ${mode0}→${mode1} preview=${previewId} checkout ${!noCheckout}→${hasCheckout}`,
-  );
-}
-
-await phone.getByRole("button", { name: "Banks" }).tap();
-await phone.getByRole("button", { name: "Dashen Bank" }).tap();
-await phone.locator('[data-testid="pay"]').tap();
-await sleep(400);
-const pinShown = await phone.locator('[data-testid="pin-screen"]').isVisible();
-const stillStandby = (await phaseOf()) === "standby";
-for (const d of ["1", "2", "3", "4"]) await phone.getByRole("button", { name: d, exact: true }).tap();
-await phone.locator('[data-testid="confirm-pin"]').tap();
-await sleep(900);
-check("Pay opens the PIN screen; nothing fires until its Pay", pinShown && stillStandby);
-const methodSeen = (await (await fetch(`${BASE}/api/config`)).json()).state.method;
-const jumped = await slideIndex();
-const p1 = await phaseOf();
-// After a press the button is disabled and gives way to "processing": it cannot fire twice.
-const payDisabled = (await phone.locator('[data-testid="pay"]').count()) === 0 ||
-  (await phone.locator('[data-testid="pay"]').isDisabled({ timeout: 500 }).catch(() => true));
-// double tap during cooldown must not re-fire
-await phone.locator('[data-testid="confirm-pin"]').tap({ force: true, timeout: 500 }).catch(() => {});
-await sleep(4200);
-const p2 = await phaseOf();
-check(
-  "Phone PAY on the demo fires the payment there",
-  jumped === DEMO && p1 === "processing" && p2 === "approved" && (await slideIndex()) === DEMO,
-  `at=${jumped} ${p1}→${p2}`,
-);
-check("Pay cannot fire twice (disabled, then replaced by processing)", payDisabled);
-check("The method picked on the phone reaches the screen", methodSeen === "dashen-bank", `method=${methodSeen}`);
-await phone.screenshot({ path: path.join(out, "remote-after-pay.png"), fullPage: true });
-check("Phone shows Payment successful after paying", await phone.locator('[data-testid="success-card"]').isVisible());
-await phone.locator('[data-testid="view-receipt"]').tap();
-await sleep(800);
-await phone.locator('[data-testid="done"]').scrollIntoViewIfNeeded();
-await phone.locator('[data-testid="done"]').tap();
+await screen.keyboard.press("ArrowLeft");
 await sleep(1500);
-check(
-  "Done on the phone's receipt opens the finale",
-  (await slideIndex()) === CER && (await screen.locator('[data-testid="now-live"]').count()) === 1,
-  `slide=${await slideIndex()}`,
-);
+const backView = await screen.locator('[data-testid="phone-mirror"]').getAttribute("data-view").catch(() => null);
+check("← from the finale returns to Payment successful", (await slideIndex()) === DEMO && (await phaseOf()) === "approved" && backView === "success", `phase=${await phaseOf()} phone=${backView}`);
+await screen.keyboard.press("ArrowLeft");
+await sleep(1200);
+const pinAgain = await screen.locator('[data-testid="phone-mirror"]').getAttribute("data-view").catch(() => null);
+check("← again steps back to the PIN screen", (await slideIndex()) === DEMO && (await phaseOf()) === "standby" && pinAgain === "pin", `phone=${pinAgain}`);
 
-// /ceremony on its own
+await screen.keyboard.press("r");
+await sleep(800);
+check("R returns to the first slide on standby", (await slideIndex()) === 0 && (await phaseOf()) === "standby");
+
 const cer = await context.newPage();
 watch(cer, "ceremony-route");
-await cer.goto(`${BASE}/ceremony`);
-await cer.waitForSelector('[data-testid="ceremony"]');
-await sleep(3500); // a second screen joining just after PAY replays processing, then lands on approved
-check("/ceremony mirrors the approved state", (await cer.locator('[data-testid="ceremony"]').getAttribute("data-phase")) === "approved");
+await cer.goto(`${BASE}/ceremony`, { waitUntil: "networkidle" });
+const cerPhase = () => cer.locator('[data-testid="ceremony"]').getAttribute("data-phase");
+const cerBefore = await cerPhase();
+await cer.keyboard.press("Space");
+await sleep(3500);
+check("/ceremony waits on standby, and Space brings up the finale", cerBefore === "standby" && (await cerPhase()) === "approved", `${cerBefore}→${await cerPhase()}`);
 await cer.close();
 
-// going back after the payment starts it over: the phone is on a fresh checkout
-await phone.locator('[data-testid="prev"]').tap();
-await sleep(1500);
-const backView = await phone.locator('[data-testid="pay"]').count();
-check(
-  "Going back from the finale after paying resets the payment (screen standby, phone back on checkout)",
-  (await slideIndex()) === DEMO && (await phaseOf()) === "standby" && backView === 1,
-  `slide=${await slideIndex()} phase=${await phaseOf()} checkout=${backView}`,
-);
-
-// reset from the phone (hold)
-await phone.locator('[data-testid="reset"]').dispatchEvent("pointerdown");
-await sleep(1200);
-await phone.locator('[data-testid="reset"]').dispatchEvent("pointerup");
-await sleep(600);
-check("Phone hold-to-reset returns the screen to standby on the first slide", (await phaseOf()) === "standby" && (await slideIndex()) === 0, `slide=${await slideIndex()}`);
-await phoneCtx.close();
-
-// ── 3b: the live-phone slide — the phone pairs itself, mirror, lock ────
-const LIVE = slideIds.indexOf("live-phone");
-const cfgNow = async () => (await (await fetch(`${BASE}/api/config`)).json()).state;
-await screen.keyboard.press("r");
-await sleep(500);
-await screen.keyboard.press("End");
-await sleep(1800);
-const liveQr = await screen.locator('[data-testid="pair-qr"]').count();
-const liveView = await screen.locator('[data-testid="phone-mirror"]').getAttribute("data-view").catch(() => null);
-check("Live-phone slide sits right before the finale and shows the checkout, no QR", LIVE === CER - 1 && (await slideIndex()) === LIVE && liveQr === 0 && liveView === "checkout", `qr=${liveQr} view=${liveView}`);
-const mkPhone = async () => {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  const pg = await ctx.newPage();
-  watch(pg, "phone");
-  return { ctx, pg };
-};
-const presenter = await mkPhone();
-await presenter.pg.goto(`${BASE}/remote`);
-await screen.waitForSelector('[data-testid="phone-mirror"]', { timeout: 6000 }).catch(() => {});
-await sleep(2200);
-check("On the demo, the presenter's phone pairs itself (no scan) and the screen mirrors it", (await screen.locator('[data-testid="live-phone"]').getAttribute("data-paired")) === "yes" && (await presenter.pg.locator('[data-testid="remote-status"]').getAttribute("data-paired")) === "yes");
-await presenter.pg.getByRole("button", { name: "Banks" }).tap();
-await presenter.pg.getByRole("button", { name: "Dashen Bank" }).tap();
-await presenter.pg.locator('[data-testid="phone-number"]').fill("911 734 586");
-await sleep(1200);
-const mirrorMethod = await screen.locator('[data-testid="phone-mirror"]').getAttribute("data-method");
-const stepNow = await screen.locator('[data-testid="live-steps"]').getAttribute("data-active");
-check("The screen mirrors the phone's choices and narrates the step", mirrorMethod === "dashen-bank" && stepNow === "4", `method=${mirrorMethod} step=${stepNow}`);
-{
-  // look at what is rendered (not asset file names, whose hashes can contain any digits)
-  const shown = (await screen.locator('[data-testid="stage"]').evaluate((el) => el.innerHTML + el.innerText)).replace(/\s/g, "");
-  const served = JSON.stringify(await cfgNow());
-  check("The typed phone number shows on the big screen", shown.includes("911734586") && served.includes("911 734 586"));
-}
-const pairedProbs = await layoutProblems();
-check("Paired live-phone slide: no overflow", pairedProbs.length === 0, pairedProbs.join("; "));
-await shot(`slide-${String(LIVE + 1).padStart(2, "0")}-paired`, `${LIVE + 1} · live-phone (paired)`);
-const intruder = await mkPhone();
-await intruder.pg.goto(`${BASE}/remote?pair=1`); // even the old pairing link
-await sleep(1500);
-const slideBefore = await slideIndex();
-await intruder.pg.locator('[data-testid="next"]').tap();
-await sleep(800);
-check(
-  "A second phone cannot pair or drive the show",
-  (await cfgNow()).phone?.id !== undefined && (await slideIndex()) === slideBefore &&
-    (await intruder.pg.locator('[data-testid="remote-status"]').getAttribute("data-paired")) === "no",
-);
-await intruder.ctx.close();
-await screen.keyboard.press("r");
-await sleep(800);
-// R also returns to the first slide; back on the demo, the open phone pairs itself again
-const freed = (await cfgNow()).phone === null;
-await screen.keyboard.press("End");
-await sleep(2500);
-const repaired = (await cfgNow()).phone?.id;
-const presenterId = await presenter.pg.evaluate(() => localStorage.getItem("mereb:phoneId"));
-check("R on the laptop frees the paired phone; back on the demo the phone pairs itself again", freed && !!repaired && repaired === presenterId, `freed=${freed} repaired=${repaired} presenter=${presenterId}`);
-await presenter.ctx.close();
+check("The remote and its API are gone (404)", (await Promise.all(["/remote", "/api/config", "/api/control", "/api/events"].map(async (u) => (await fetch(BASE + u)).status))).every((c) => c === 404));
 
 // ── 4: console ─────────────────────────────────────────────────────────
 check("Zero console errors across the walkthrough", consoleErrors.length === 0, consoleErrors.slice(0, 5).join(" | "));
@@ -512,33 +367,22 @@ await sleep(600);
 await stopServer();
 await context.setOffline(true); // also prove nothing more needs to load
 await sleep(1500);
-const status = await screen.locator('[data-testid="link-status"]').getAttribute("data-status");
 await screen.keyboard.press("ArrowRight");
 await sleep(400);
 const s3 = await slideIndex();
 await screen.keyboard.press("End");
 await sleep(800);
-await screen.keyboard.press("Space");
+for (let i = 0; i < 5; i++) await screen.keyboard.press("Space");
 await sleep(4500);
 const offPhase = await phaseOf();
 await shot("offline-approved", "server killed · keyboard only");
 check(
   "Server killed mid-deck: keyboard still drives it to APPROVED",
-  status === "offline" && s3 === 3 && offPhase === "approved",
-  `link=${status} slide=${s3} phase=${offPhase}`,
+  s3 === 3 && offPhase === "approved",
+  `slide=${s3} phase=${offPhase}`,
 );
 
-// server comes back: screen reconnects and pushes its state
 await context.setOffline(false);
-await startServer();
-await screen.waitForFunction(() => document.querySelector('[data-testid="link-status"]')?.getAttribute("data-status") === "live", null, { timeout: 15000 }).catch(() => {});
-await sleep(800);
-const cfg = await (await fetch(`${BASE}/api/config`)).json();
-check(
-  "Restarted server reconnects and adopts the laptop's state",
-  cfg.state.slide === DEMO && cfg.state.phase === "paid",
-  `server slide=${cfg.state.slide} phase=${cfg.state.phase}`,
-);
 
 // ── contact sheet ──────────────────────────────────────────────────────
 const sheet = await context.newPage();
